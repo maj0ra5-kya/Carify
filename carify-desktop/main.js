@@ -1,8 +1,6 @@
 // Carify per PC – processo principale Electron
 const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, shell } = require('electron');
-const crypto = require('crypto');
 const fs = require('fs');
-const http = require('http');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -150,79 +148,6 @@ function focusWindow() {
 }
 
 ipcMain.on('carify:focus', focusWindow);
-
-// ---------- Accesso con Google ----------
-// Dentro Electron (origine app://carify) i popup di Firebase non funzionano: l'accesso avviene nel
-// browser predefinito sulla pagina di Carify ospitata su Firebase Hosting, che poi rimanda qui a un
-// piccolo server locale (solo 127.0.0.1) con il token Google nella query. L'app completa l'accesso
-// con signInWithCredential.
-
-const SIGNIN_PAGE = process.env.CARIFY_SIGNIN_PAGE || 'https://carify-app-7k3m.firebaseapp.com/accedi.html';
-const SIGNIN_TIMEOUT_MS = 5 * 60 * 1000;
-let cancelPendingSignIn = null;
-
-const resultPage = (ok) => `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Carify</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#060606;color:#FAF7F7;font-family:'Segoe UI',system-ui,sans-serif}
-.c{text-align:center;max-width:420px;padding:24px}.i{width:64px;height:64px;border-radius:16px;margin:0 auto 18px;background:linear-gradient(135deg,#FF4571,#F27B00)}
-h1{font-size:22px;margin:0 0 8px}p{color:#B2ACAD;margin:0}</style></head>
-<body><div class="c"><div class="i"></div><h1>${ok ? 'Accesso completato' : 'Accesso non riuscito'}</h1>
-<p>${ok ? 'Puoi chiudere questa scheda e tornare a Carify.' : 'Chiudi questa scheda e riprova da Carify.'}</p></div></body></html>`;
-
-function googleSignIn() {
-  // un solo accesso alla volta: un nuovo tentativo annulla quello in corso
-  if (cancelPendingSignIn) cancelPendingSignIn();
-  const state = crypto.randomBytes(24).toString('hex');
-
-  return new Promise((resolve) => {
-    let done = false;
-    let timer = null;
-    const server = http.createServer((req, res) => {
-      const url = new URL(req.url, 'http://127.0.0.1');
-      if (req.method !== 'GET' || url.pathname !== '/callback') {
-        res.writeHead(404).end();
-        return;
-      }
-      // richieste con uno state diverso non vengono da questo tentativo: ignorale
-      if (url.searchParams.get('state') !== state) {
-        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Richiesta non valida.');
-        return;
-      }
-      const idToken = url.searchParams.get('id_token');
-      const error = url.searchParams.get('error');
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(resultPage(!!idToken));
-      if (idToken) finish({ idToken });
-      // annullato dall'utente: nessun messaggio; altri errori (es. auth/account-exists-with-different-credential)
-      // vanno all'app che mostra il messaggio. Il codice viene ripulito: solo caratteri da codice d'errore.
-      else if (error && error !== 'cancelled') finish({ error: /^[A-Za-z0-9/_.-]{1,100}$/.test(error) ? error : 'unknown' });
-      else finish(null);
-    });
-
-    function finish(result) {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      cancelPendingSignIn = null;
-      server.close();
-      server.closeAllConnections?.();
-      if (result) focusWindow(); // anche per gli errori, così il messaggio si vede
-      resolve(result);
-    }
-    cancelPendingSignIn = () => finish(null);
-
-    server.on('error', () => finish(null));
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      const page = new URL(SIGNIN_PAGE);
-      page.searchParams.set('provider', 'google');
-      page.searchParams.set('state', state);
-      page.searchParams.set('redirect', `http://127.0.0.1:${port}/callback`);
-      timer = setTimeout(() => finish(null), SIGNIN_TIMEOUT_MS);
-      shell.openExternal(page.toString()).catch(() => finish(null));
-    });
-  });
-}
-
-ipcMain.handle('carify:google-sign-in', () => googleSignIn());
 
 // ---------- Backup dei dati ----------
 

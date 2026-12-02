@@ -39,7 +39,7 @@ src/
     nuovo.tsx            Registra spesa / scadenza / nuovo veicolo (modale)
     report.tsx           Esporta report spese in PDF (expo-print + condivisione)
   components/ui.tsx    componenti del design system
-    login.tsx            Accesso (email, Google, Apple), registrazione, password dimenticata, elimina account
+    login.tsx            Accesso, registrazione, password dimenticata (codice di recupero), cambio password, elimina account
   data/                tipi, store (salvato sul dispositivo con AsyncStorage), account e sincronizzazione
   lib/                 formattazione date/euro, logica scadenze
   theme.ts             colori e tipografia "Onyx Corsa"
@@ -55,35 +55,22 @@ src/
 - **Report PDF** delle spese, condivisibile.
 - **Profilo** modificabile, impostazioni notifiche, "Elimina tutti i dati".
 
-- **Account e sincronizzazione** (`login.tsx`, `data/auth.tsx`, `data/sync.ts`): registrazione e accesso con email e password e con Google (iPhone, web, PC) tramite Firebase Authentication. L'accesso con Apple è pronto ma sospeso (vedi sotto). Con un account i dati sono sincronizzati tra iPhone, web e PC tramite Cloud Firestore; senza account l'app funziona come prima, solo in locale.
+- **Account e sincronizzazione** (`login.tsx`, `data/auth.tsx`, `data/sync.ts`, `lib/cloud.ts`): account di Carify con email e password, gli stessi su iPhone, web e PC. Con un account i dati sono sincronizzati tra i dispositivi tramite il server di Carify su Vercel; senza account l'app funziona come prima, solo in locale.
 
 I dati sono sempre salvati anche sul dispositivo (AsyncStorage), quindi l'app funziona offline; le foto nella cartella documenti dell'app (sul web in archivio locale).
 
-## Account (Firebase)
+## Account e server
 
-- Progetto Firebase: **`carify-app-7k3m`** (console: https://console.firebase.google.com/project/carify-app-7k3m). Database Firestore in Europa (`eur3`), piano gratuito.
-- Configurazione del progetto in `src/lib/firebaseConfig.ts` (valori "app web" della console Firebase: non sono segreti). Se la svuoti gli account si disattivano.
-- `firebase.json` e `.firebaserc` collegano questa cartella al progetto: per pubblicare di nuovo le regole dopo una modifica a `firestore.rules`:
-  ```powershell
-  npx.cmd firebase-tools deploy --only firestore:rules
-  ```
-- Nel cloud: `users/{uid}` contiene tutti i dati come JSON con un numero di revisione; `users/{uid}/photos/{nome}` le foto (JPEG ridimensionate a 1200 px).
-- Ogni dispositivo ricorda l'ultima versione sincronizzata: le modifiche fatte su dispositivi diversi (anche offline) vengono unite elemento per elemento (veicoli, spese, appuntamenti…).
-- Regole di sicurezza in `firestore.rules`: ogni utente legge e scrive solo i propri dati.
-- "Esci" toglie i dati dal dispositivo (restano nell'account); "Elimina account" cancella account, dati e foto dal cloud.
+- Server di Carify: cartella `push-server/`, progetto Vercel pubblicato su https://carifyapp.vercel.app, che ospita anche la versione web. Dati in un database Postgres (Neon). Dettagli, variabili d'ambiente e pubblicazione in `push-server/README.md`.
+- L'app chiama il server da `src/lib/cloud.ts`. Sul sito stesso usa percorsi relativi, su iPhone e PC l'indirizzo completo.
+- **Account**: solo email e password. Il server conserva le password e i codici di recupero cifrati con scrypt, e delle sessioni solo l'impronta. Ci sono limiti ai tentativi di accesso.
+- **Password dimenticata**: non ci sono email di recupero. Alla registrazione l'app mostra **una sola volta** un codice di recupero, che serve a scegliere una nuova password. Dal Profilo se ne può creare uno nuovo. Senza password e senza codice l'account non si recupera.
+- **Sincronizzazione** (`data/sync.ts`): il server tiene tutti i dati come JSON con un numero di revisione, e le foto (JPEG ridimensionate a 1200 px) a parte. L'app controlla gli aggiornamenti all'avvio, quando torna in primo piano e ogni minuto. Ogni dispositivo ricorda l'ultima versione sincronizzata: le modifiche fatte su dispositivi diversi, anche offline, vengono unite elemento per elemento (veicoli, spese, appuntamenti…).
+- "Esci" toglie i dati dal dispositivo (restano nell'account). "Elimina account" chiede di nuovo la password e cancella account, dati e foto dal server.
 
-### Accesso con Google e Apple
+### Vecchio indirizzo e Firebase
 
-- Codice in `src/lib/socialAuth.native.ts` (iPhone) e `src/lib/socialAuth.ts` (web e PC); pulsanti in `src/components/SocialButtons.tsx`.
-- **Google**: nel browser si apre la finestra di Google. Su iPhone e nell'app per PC Google non permette l'accesso dentro l'app, quindi si apre nel browser di sistema la pagina `hosting/accedi.html`, pubblicata su https://carify-app-7k3m.firebaseapp.com/accedi.html (Firebase Hosting). La pagina fa l'accesso e rimanda il token di Google **solo** all'app (`exp://`, `carify://`) o al PC stesso (`127.0.0.1`), mai ad altri siti. Per ripubblicarla: `npx.cmd firebase-tools deploy --only hosting`.
-- **Apple: sospeso** finché non c'è un account Apple Developer. Il codice resta (solo iPhone, `expo-apple-authentication`) ma il pulsante non compare. Per riattivarlo:
-  1. `appleSignInEnabled = true` in `src/lib/firebaseConfig.ts`;
-  2. `"usesAppleSignIn": true` in `app.json` › `ios` (il plugin `expo-apple-authentication` è già nell'elenco);
-  3. console Firebase › Authentication › Metodo di accesso › Apple › Attiva. Per il web/PC e per la revoca del token Apple quando si elimina l'account (richiesta dall'App Store) servono anche Services ID, Team ID e chiave dell'account Apple Developer.
-  
-  Per provarlo in Expo Go nel progetto Firebase c'è già un'app iOS "Expo Go (solo prove)" con bundle `host.exp.Exponent`, oltre a quella vera `com.carify.app`.
-- App Store: se l'app offre l'accesso con Google, Apple chiede di offrire anche l'accesso con Apple (o un'alternativa equivalente). Quindi va riattivato prima della pubblicazione, che richiede comunque l'account Apple Developer.
-- Se esiste già un account con la stessa email creato in un altro modo, l'app chiede di accedere con quel metodo (Firebase: un account per indirizzo email).
+Fino al 2 dicembre 2026 Carify usava Firebase (account, Firestore e hosting su https://carify-app-7k3m.web.app). Ora quell'indirizzo mostra solo la pagina "Carify si è spostato" (`hosting/`), che consegna i dati salvati in quel browser al nuovo indirizzo. `firebase.json` e `.firebaserc` servono solo a ripubblicare quella pagina. `firestore.rules` resta finché esistono i vecchi dati su Firestore.
 
 ## Controlli
 

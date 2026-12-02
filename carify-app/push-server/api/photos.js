@@ -5,7 +5,7 @@
 import { sessionUser } from '../lib/auth.js';
 import { cors, jsonBody } from '../lib/cors.js';
 import { ensureSchema, sql } from '../lib/db.js';
-import { validPhotoData, validPhotoName } from '../lib/photo-rules.js';
+import { MAX_ACCOUNT_PHOTOS, validPhotoData, validPhotoName } from '../lib/photo-rules.js';
 
 
 export default async function handler(req, res) {
@@ -26,8 +26,8 @@ export default async function handler(req, res) {
     if (req.method === 'PUT') {
       const body = jsonBody(req) || {};
       if (!validPhotoData(body.data)) return res.status(400).json({ error: 'bad-photo' });
-      const [{ n }] = await sql`SELECT count(*)::int AS n FROM photos WHERE user_id = ${me.id}`;
-      if (n >= 200) return res.status(413).json({ error: 'too-many-photos' });
+      const [{ n }] = await sql`SELECT count(*)::int AS n FROM photos WHERE user_id = ${me.id} AND name <> ${name}`;
+      if (n >= MAX_ACCOUNT_PHOTOS) return res.status(413).json({ error: 'too-many-photos' });
       await sql`INSERT INTO photos (user_id, name, data) VALUES (${me.id}, ${name}, ${body.data})
                 ON CONFLICT (user_id, name) DO UPDATE SET data = EXCLUDED.data`;
       return res.status(200).json({ ok: true });

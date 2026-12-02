@@ -7,10 +7,9 @@ import { randomBytes } from 'node:crypto';
 import { allow, clientIp, sha256 } from '../lib/auth.js';
 import { cors, jsonBody } from '../lib/cors.js';
 import { ensureSchema, sql } from '../lib/db.js';
-import { validPhotoData, validPhotoName } from '../lib/photo-rules.js';
+import { MAX_TRANSFER_BYTES, MAX_TRANSFER_PHOTOS, validPhotoData, validPhotoName } from '../lib/photo-rules.js';
 
 const MAX_STATE = 3 * 1024 * 1024;
-const MAX_PHOTOS = 60;
 const validCode = (c) => typeof c === 'string' && /^[A-Za-z0-9_-]{30,60}$/.test(c);
 
 export default async function handler(req, res) {
@@ -38,12 +37,16 @@ export default async function handler(req, res) {
     if (!validCode(code)) return res.status(404).json({ error: 'not-found' });
 
     if (req.method === 'PUT') {
+      if (!(await allow(`transfer-photo:${clientIp(req)}`, 120, 60))) return res.status(429).json({ error: 'too-many-requests' });
       const name = String(req.query?.name || '');
       const body = jsonBody(req) || {};
       if (!validPhotoName(name) || !validPhotoData(body.data)) return res.status(400).json({ error: 'bad-photo' });
+      // al massimo MAX_TRANSFER_PHOTOS foto e MAX_TRANSFER_BYTES in tutto per trasloco
       const rows = await sql`
         UPDATE transfers SET photos = photos || jsonb_build_object(${name}::text, ${body.data}::text)
-        WHERE code_hash = ${sha256(code)} AND (SELECT count(*) FROM jsonb_object_keys(photos)) < ${MAX_PHOTOS}
+        WHERE code_hash = ${sha256(code)}
+          AND (SELECT count(*) FROM jsonb_object_keys(photos)) < ${MAX_TRANSFER_PHOTOS}
+          AND length(state) + length(photos::text) + ${body.data.length} <= ${MAX_TRANSFER_BYTES}
         RETURNING 1`;
       return rows.length ? res.status(200).json({ ok: true }) : res.status(404).json({ error: 'not-found' });
     }

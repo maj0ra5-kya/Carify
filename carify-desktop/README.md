@@ -34,7 +34,7 @@ npm.cmd run dist       # esporta l'app e crea installer + portable in release/
 - **Report PDF**: "Salva PDF sul computer" (sceglie dove salvarlo e lo apre) oppure "Stampa".
 - **Promemoria**: notifiche di Windows mentre Carify è aperta; quelli persi negli ultimi 3 giorni vengono mostrati alla riapertura.
 - **Backup**: Profilo › Esporta / Importa backup (file `.json`).
-- **Accesso con Google**: dentro Electron i popup di Firebase non funzionano, quindi `carifyDesktop.googleSignIn()` apre la pagina di accesso di Carify (`https://carify-app-7k3m.firebaseapp.com/accedi.html`) nel browser predefinito. La pagina rimanda a un piccolo server locale (`http://127.0.0.1:<porta>/callback`, controllato con uno `state` casuale, chiuso subito dopo o dopo 5 minuti) che passa il token Google all'app; l'app completa l'accesso con Firebase. Per le prove si può cambiare la pagina con la variabile `CARIFY_SIGNIN_PAGE`.
+- **Account Carify**: l'app usa lo stesso server dell'app web (`https://carifyapp.vercel.app`, vedi `carify-app/push-server`). Accesso con email e password; il server accetta le richieste dall'origine `app://carify`.
 
 I dati sono salvati in `%APPDATA%\Carify`.
 
