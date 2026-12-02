@@ -1,28 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  DocumentSnapshot,
-  getDoc,
-  getDocs,
-  onSnapshot,
-  runTransaction,
-  serverTimestamp,
-  setDoc,
-  writeBatch,
-} from 'firebase/firestore';
 import { AppState as RNAppState, Platform } from 'react-native';
-import { cloudErrorMessage, firebase } from '@/lib/firebase';
+import { api, CloudError, cloudErrorMessage, isOfflineError } from '@/lib/cloud';
 import { hasPhoto, isPhotoName, readPhotoData, savePhotoData, setPhotoDeleteHandler } from '@/lib/photos';
 import { emptyState } from './seed';
 import type { AppState } from './types';
 
 /**
- * Sincronizzazione con l'account (Cloud Firestore).
+ * Sincronizzazione con l'account sul server di Carify (push-server/api/sync.js e photos.js).
  *
- * users/{uid}               { data: JSON di AppState, rev, updatedAt, device }
- * users/{uid}/photos/{nome} { data: data URL JPEG }
+ * GET/PUT /api/sync     { data: JSON di AppState, rev }  (la scrittura riesce solo sulla revisione attesa)
+ * /api/photos?name=     { data: data URL JPEG }
  *
  * Ogni dispositivo tiene i dati anche in locale (funziona offline) e ricorda l'ultima versione
  * sincronizzata ("base"). Quando arriva una versione nuova dal cloud, le modifiche fatte qui e quelle
@@ -158,21 +145,9 @@ export async function clearSyncMeta() {
   await AsyncStorage.removeItem(META_KEY).catch(() => {});
 }
 
-/** Cancella dal cloud dati e foto di un account (prima di eliminarlo) */
-export async function wipeAccountData(uid: string) {
-  const fb = firebase();
-  if (!fb) return;
-  const photos = await getDocs(collection(fb.db, 'users', uid, 'photos'));
-  const batch = writeBatch(fb.db);
-  photos.forEach((p) => batch.delete(p.ref));
-  batch.delete(doc(fb.db, 'users', uid));
-  await batch.commit();
-}
-
-const isOffline = (e: unknown) => {
-  const code = (e as { code?: string })?.code ?? '';
-  return code === 'unavailable' || code === 'deadline-exceeded' || code === 'auth/network-request-failed';
-};
+const isOffline = isOfflineError;
+/** Controllo delle novità dagli altri dispositivi mentre l'app è aperta */
+const POLL_MS = 60000;
 
 export class CloudSync {
   private meta: Meta;
@@ -188,9 +163,11 @@ export class CloudSync {
   private missingPhotos = new Set<string>();
   private unsubs: (() => void)[] = [];
   private info: SyncInfo = { status: 'loading' };
+  private pulling = false;
 
   constructor(
     private uid: string,
+    private token: () => string | null,
     meta: Meta | null,
     private get: () => AppState,
     private apply: (s: AppState) => void,
@@ -207,34 +184,36 @@ export class CloudSync {
     this.info = { status: 'loading', lastSync: this.meta.lastSync };
   }
 
-  private get db() {
-    return firebase()!.db;
+  private call<T>(path: string, opts: { method?: string; body?: unknown } = {}) {
+    return api<T>(path, { ...opts, token: this.token() });
   }
-  private get ref() {
-    return doc(this.db, 'users', this.uid);
-  }
-  private photoRef(name: string) {
-    return doc(this.db, 'users', this.uid, 'photos', name);
+  private photoPath(name: string) {
+    return `/api/photos?name=${encodeURIComponent(name)}`;
   }
 
   start() {
     this.onInfo(this.info);
-    this.unsubs.push(
-      onSnapshot(
-        this.ref,
-        { includeMetadataChanges: false },
-        (snap) => this.onRemote(snap),
-        (e) => this.setInfo({ status: isOffline(e) ? 'offline' : 'error', error: cloudErrorMessage(e) }),
-      ),
-    );
+    this.pull();
+    const timer = setInterval(() => {
+      const visible = Platform.OS !== 'web' || typeof document === 'undefined' || document.visibilityState === 'visible';
+      if (visible && RNAppState.currentState !== 'background') this.pull();
+    }, POLL_MS);
+    this.unsubs.push(() => clearInterval(timer));
     const sub = RNAppState.addEventListener('change', (s) => {
       if (s === 'active') this.kick();
     });
     this.unsubs.push(() => sub.remove());
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const onVisible = () => {
+        if (document.visibilityState === 'visible') this.kick();
+      };
+      document.addEventListener('visibilitychange', onVisible);
+      this.unsubs.push(() => document.removeEventListener('visibilitychange', onVisible));
+    }
     setPhotoDeleteHandler((name) => {
       this.meta = { ...this.meta, uploaded: this.meta.uploaded.filter((n) => n !== name) };
       this.saveMeta();
-      deleteDoc(this.photoRef(name)).catch(() => {});
+      this.call(this.photoPath(name), { method: 'DELETE' }).catch(() => {});
     });
   }
 
@@ -250,8 +229,24 @@ export class CloudSync {
   /** Riprova subito (rientro nell'app, "Sincronizza ora") */
   kick() {
     if (this.stopped) return;
-    this.schedulePush(0);
+    if (this.loaded) this.schedulePush(0);
+    this.pull();
     this.syncPhotos();
+  }
+
+  /** Chiede al server se c'è una versione più nuova (al posto dell'ascolto in tempo reale di Firestore) */
+  private async pull() {
+    if (this.stopped || this.pulling) return;
+    this.pulling = true;
+    try {
+      const since = this.meta.base ? this.meta.rev : 0;
+      const r = await this.call<{ rev: number; data?: string }>(`/api/sync?since=${since}`);
+      if (!this.stopped) this.onRemote(r);
+    } catch (e) {
+      if (!this.loaded || !isOffline(e)) this.setInfo({ status: isOffline(e) ? 'offline' : 'error', error: cloudErrorMessage(e) });
+    } finally {
+      this.pulling = false;
+    }
   }
 
   /** I dati locali sono cambiati */
@@ -298,22 +293,16 @@ export class CloudSync {
     this.setInfo({ status: 'synced', lastSync });
   }
 
-  private onRemote(snap: DocumentSnapshot) {
+  private onRemote(d: { rev: number; data?: string }) {
     if (this.stopped) return;
-    // la cache di Firestore non ci serve (abbiamo i dati in locale): aspettiamo il server
-    if (snap.metadata.fromCache) {
-      if (!this.loaded) this.setInfo({ status: 'offline' });
-      return;
-    }
     this.loaded = true;
-    if (!snap.exists()) {
+    if (!d.rev) {
       // account nuovo (o dati eliminati): carichiamo quelli di questo dispositivo
       this.schedulePush(0);
       return;
     }
-    const d = snap.data() as { data?: string; rev?: number };
-    const rev = d.rev ?? 0;
-    if (this.meta.base && rev <= this.meta.rev) {
+    const rev = d.rev;
+    if (d.data === undefined || (this.meta.base && rev <= this.meta.rev)) {
       if (this.info.status === 'loading' || this.info.status === 'offline') this.setInfo({ status: 'synced', lastSync: this.meta.lastSync });
       this.schedulePush(0); // eventuali modifiche fatte offline
       this.syncPhotos();
@@ -361,14 +350,16 @@ export class CloudSync {
     const json = JSON.stringify(local);
     const expected = this.meta.base ? this.meta.rev : 0;
     try {
-      const res = await runTransaction(this.db, async (tx) => {
-        const snap = await tx.get(this.ref);
-        const remote = snap.exists() ? (snap.data() as { data?: string; rev?: number }) : null;
-        const remoteRev = remote?.rev ?? 0;
-        if (remote && remoteRev !== expected) return { conflict: { data: remote.data ?? '{}', rev: remoteRev } };
-        tx.set(this.ref, { data: json, rev: remoteRev + 1, updatedAt: serverTimestamp(), device: Platform.OS, schema: 1 });
-        return { rev: remoteRev + 1 };
-      });
+      let res: { rev?: number; conflict?: { data: string; rev: number } };
+      try {
+        res = await this.call<{ rev: number }>('/api/sync', { method: 'PUT', body: { expected, data: json, device: Platform.OS } });
+      } catch (e) {
+        // un altro dispositivo ha salvato prima: il server manda la sua versione da unire
+        const err = e as CloudError;
+        const conflict = err.status === 409 ? (err.body as { conflict?: { data: string; rev: number } } | null)?.conflict : undefined;
+        if (!conflict) throw e;
+        res = { conflict };
+      }
       if (this.stopped) return;
       if ('conflict' in res && res.conflict) {
         this.mergeRemote(res.conflict.data, res.conflict.rev);
@@ -405,11 +396,16 @@ export class CloudSync {
           if (uploaded.has(name)) continue;
           const data = await readPhotoData(name);
           if (!data) continue;
-          await setDoc(this.photoRef(name), { data });
+          await this.call(this.photoPath(name), { method: 'PUT', body: { data } });
           uploaded.add(name);
         } else if (!this.missingPhotos.has(name)) {
-          const snap = await getDoc(this.photoRef(name));
-          const data = snap.exists() ? (snap.data() as { data?: string }).data : undefined;
+          const data = await this.call<{ data?: string }>(this.photoPath(name)).then(
+            (r) => r.data,
+            (e) => {
+              if ((e as CloudError).status === 404) return undefined;
+              throw e;
+            },
+          );
           if (data) {
             await savePhotoData(name, data);
             uploaded.add(name);

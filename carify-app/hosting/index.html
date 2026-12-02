@@ -2,28 +2,128 @@
 <html lang="it">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
-  <title>Carify</title>
+  <meta name="theme-color" content="#060606" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Carify si è spostato</title>
   <style>
     :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center;
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);
       background: #060606; color: #FAF7F7; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .logo {
-      width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 18px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #FF4571, #F27B00); font-weight: 800; font-size: 30px; color: #280A0F;
-    }
-    h1 { font-size: 22px; margin: 0 0 8px; }
-    p { margin: 0; color: #B2ACAD; max-width: 360px; }
+    main { width: 100%; max-width: 420px; text-align: center; }
+    .logo { width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 20px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #FF4571, #F27B00); }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    p { margin: 0 0 16px; color: #B2ACAD; }
+    .card { background: #1B1919; border: 1px solid #2D2929; border-radius: 16px; padding: 16px; margin: 20px 0; text-align: left; }
+    .card b { color: #FAF7F7; }
+    .addr { font-weight: 700; color: #FFB2BB; word-break: break-all; }
+    button, a.btn { display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px; font: 800 15px/1.2 inherit;
+      letter-spacing: .5px; cursor: pointer; text-decoration: none; text-align: center; }
+    .primary { background: #FF4571; color: #280A0F; }
+    .secondary { background: #232020; color: #FAF7F7; margin-top: 10px; }
+    button:disabled { opacity: .6; cursor: default; }
+    .small { font-size: 13px; color: #7A7374; margin-top: 16px; }
+    .err { color: #FF676F; }
   </style>
 </head>
 <body>
   <main>
-    <div class="logo">C</div>
-    <h1>Carify</h1>
-    <p>Il libretto digitale dei tuoi veicoli. Questo indirizzo serve solo per l'accesso dall'app.</p>
+    <div class="logo">
+      <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path fill="#280A0F" d="M16 6l3 4h2c1.11 0 2 .89 2 2v3h-2a3 3 0 0 1-6 0H9a3 3 0 0 1-6 0H1v-3c0-1.11.89-2 2-2l3-4h10M10.5 7.5H6.75L4.86 10h5.64V7.5m1.5 0V10h5.14l-1.89-2.5H12m-6 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m12 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>
+    </div>
+    <h1>Carify si è spostato</h1>
+    <p>Il nuovo indirizzo è <span class="addr">carifyapp.vercel.app</span></p>
+
+    <div id="with-data" hidden>
+      <div class="card">
+        <p style="margin:0 0 8px"><b>Su questo dispositivo ci sono i tuoi dati:</b></p>
+        <p style="margin:0" id="summary"></p>
+      </div>
+      <button class="primary" id="move">Sposta i miei dati</button>
+      <p class="small">I dati vengono portati al nuovo indirizzo con un codice valido un'ora e usabile una sola volta. Poi aggiungi Carify alla Home da lì e togli la vecchia icona.</p>
+    </div>
+
+    <div id="no-data" hidden>
+      <a class="btn primary" href="https://carifyapp.vercel.app/">Apri il nuovo indirizzo</a>
+      <p class="small">Se usavi un account Carify, accedi di nuovo creando un account con la stessa email.</p>
+    </div>
+
+    <p id="status" class="small"></p>
   </main>
+
+  <script>
+    (function () {
+      var NEW = 'https://carifyapp.vercel.app';
+      var API = NEW + '/api/transfer';
+      var $ = function (id) { return document.getElementById(id); };
+
+      // la vecchia app salvata per l'uso offline non serve più
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+      }
+      if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+
+      var raw = null, state = null;
+      try {
+        raw = localStorage.getItem('carify/state/v2');
+        state = raw ? JSON.parse(raw) : null;
+      } catch (e) { state = null; }
+      var count = function (a) { return Array.isArray(a) ? a.length : 0; };
+      var hasData = state && (count(state.vehicles) || count(state.expenses) || count(state.deadlines));
+      if (!hasData) { $('no-data').hidden = false; return; }
+
+      var photos = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('carify/photo/') === 0) photos.push(k);
+      }
+      var plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
+      $('summary').textContent = [
+        plural(count(state.vehicles), 'veicolo', 'veicoli'),
+        plural(count(state.expenses), 'spesa', 'spese'),
+        plural(count(state.deadlines), 'scadenza', 'scadenze'),
+        photos.length ? plural(photos.length, 'foto', 'foto') : ''
+      ].filter(Boolean).join(' · ');
+      $('with-data').hidden = false;
+
+      function send(method, url, body) {
+        return fetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+      }
+
+      $('move').onclick = function () {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Spostamento…';
+        $('status').textContent = '';
+        $('status').className = 'small';
+        send('POST', API, { state: raw })
+          .then(function (r) {
+            var code = r.code, chain = Promise.resolve();
+            photos.forEach(function (k, n) {
+              chain = chain.then(function () {
+                $('status').textContent = 'Foto ' + (n + 1) + ' di ' + photos.length + '…';
+                return send('PUT', API + '?code=' + encodeURIComponent(code) + '&name=' + encodeURIComponent(k.slice(13)), { data: localStorage.getItem(k) })
+                  .catch(function () { /* una foto non valida non blocca il trasloco */ });
+              });
+            });
+            return chain.then(function () { location.href = NEW + '/?trasloco=' + encodeURIComponent(code); });
+          })
+          .catch(function () {
+            btn.disabled = false;
+            btn.textContent = 'Riprova';
+            $('status').textContent = 'Spostamento non riuscito: controlla la connessione e riprova. I dati restano qui.';
+            $('status').className = 'small err';
+          });
+      };
+    })();
+  </script>
 </body>
 </html>

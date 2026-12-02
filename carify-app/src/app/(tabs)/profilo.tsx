@@ -5,7 +5,6 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useCalendarSync } from '@/components/CalendarSync';
 import { ChipSelect } from '@/components/form';
 import { Avatar, Button, Card, Divider, Icon, IconBox, IconButton, IconName, isHovered, Overline, PageTitle, pointer, Screen, T, Toggle } from '@/components/ui';
-import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
 import type { SyncInfo } from '@/data/sync';
 import { exportBackupWeb, importBackupWeb, webBackupAvailable } from '@/lib/backup';
@@ -13,7 +12,6 @@ import { feedHttpsUrl } from '@/lib/calendar';
 import { confirm, notify } from '@/lib/confirm';
 import { NOTIFY_OPTIONS } from '@/lib/deadlines';
 import { desktop as desktopApp } from '@/lib/desktop';
-import { cloudErrorMessage } from '@/lib/firebase';
 import { dmy, hhmm, sameDay } from '@/lib/format';
 import { useDesktop } from '@/lib/layout';
 import { notificationsSupported, requestNotificationPermission, sendTestNotification } from '@/lib/notifications';
@@ -224,7 +222,6 @@ function syncView(sync: SyncInfo): { badge: string; color: string; icon: IconNam
 
 function AccountSection() {
   const store = useStore();
-  const auth = useAuth();
   const { account, sync } = store;
   const device = Platform.OS === 'web' ? 'computer' : 'telefono';
 
@@ -254,20 +251,7 @@ function AccountSection() {
   }
 
   const st = syncView(sync);
-  const hasPassword = account.methods.includes('password');
-  const via = account.methods.includes('apple.com') ? 'Apple' : account.methods.includes('google.com') ? 'Google' : '';
-  // con "Nascondi la mia email" Apple dà un indirizzo inoltro poco leggibile
-  const title = account.email && !account.email.endsWith('@privaterelay.appleid.com') ? account.email : account.name || `Account ${via || 'Carify'}`;
-
-  const changePassword = () =>
-    confirm('Cambiare la password?', `Invieremo a ${account.email} un link per sceglierne una nuova.`, 'Invia email', async () => {
-      try {
-        await auth.resetPassword(account.email);
-        notify('Email inviata', 'Apri il link che ti abbiamo inviato per scegliere la nuova password. Controlla anche la cartella spam.');
-      } catch (e) {
-        notify('Email non inviata', cloudErrorMessage(e));
-      }
-    });
+  const title = account.email || 'Account Carify';
 
   const signOut = () =>
     confirm(
@@ -301,21 +285,19 @@ function AccountSection() {
               {title}
             </T>
             <T v="bodySm" c={colors.ink2}>
-              {via ? `Accesso con ${via} · ${st.text}` : st.text}
+              {st.text}
             </T>
           </View>
           {sync.status !== 'syncing' && sync.status !== 'loading' && <IconButton name="refresh" label="Sincronizza ora" onPress={store.syncNow} />}
         </View>
         <Divider />
-        {hasPassword && (
-          <>
-            <LinkRow icon="lock-reset" title="Cambia password" desc="Ricevi un'email con il link per sceglierne una nuova" onPress={changePassword} />
-            <Divider />
-          </>
-        )}
+        <LinkRow icon="lock-reset" title="Cambia password" desc="Scegli una nuova password (gli altri dispositivi dovranno accedere di nuovo)" onPress={() => router.push({ pathname: '/login', params: { mode: 'cambia' } })} />
+        <Divider />
+        <LinkRow icon="key-variant" title="Nuovo codice di recupero" desc="Serve se dimentichi la password: creane uno se hai perso il vecchio" onPress={() => router.push({ pathname: '/login', params: { mode: 'codice' } })} />
+        <Divider />
         <LinkRow icon="logout" title="Esci dall'account" desc={`I dati restano nell'account e vengono tolti da questo ${device}`} onPress={signOut} />
         <Divider />
-        <LinkRow icon="account-remove-outline" title="Elimina account" desc="Cancella per sempre l'account e i dati nel cloud" onPress={() => router.push({ pathname: '/login', params: { mode: 'elimina' } })} />
+        <LinkRow icon="account-remove-outline" title="Elimina account" desc="Cancella per sempre l'account e i dati sul server" onPress={() => router.push({ pathname: '/login', params: { mode: 'elimina' } })} />
       </Card>
     </View>
   );

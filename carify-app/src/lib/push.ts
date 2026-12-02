@@ -4,8 +4,10 @@
  * (push-server/), che ogni mattina invia quelli arrivati a scadenza. Non serve un account.
  */
 
-/** Indirizzo del server push (push-server/ pubblicato su Vercel). Vuoto = push disattivate. */
-export const PUSH_SERVER = 'https://carify-push.vercel.app';
+import { API_BASE } from './cloud';
+
+/** Server di Carify (push-server/ su Vercel): sullo stesso sito basta il percorso. */
+export const PUSH_SERVER = API_BASE;
 
 export interface PushJob {
   key: string;
@@ -19,7 +21,7 @@ const LAST_KEY = 'carify/push/last';
 
 /** Il browser può ricevere notifiche push (su iPhone solo con Carify aggiunta alla schermata Home). */
 export const pushCapable =
-  typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!PUSH_SERVER;
+  typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 /** Su iPhone/iPad le notifiche esistono solo nell'app aggiunta alla Home, non in una scheda di Safari. */
 export const needsInstall =

@@ -3,21 +3,21 @@ import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Field, FormError, Input } from '@/components/form';
 import { closeModal, ModalShell } from '@/components/ModalShell';
-import { SocialButtons } from '@/components/SocialButtons';
-import { Card, Icon, IconButton, IconName, T } from '@/components/ui';
+import { Button, Card, Icon, IconButton, IconName, T } from '@/components/ui';
 import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
+import { cloudErrorMessage } from '@/lib/cloud';
 import { notify } from '@/lib/confirm';
-import { cloudErrorMessage } from '@/lib/firebase';
-import { appleSignInEnabled } from '@/lib/firebaseConfig';
-import { colors } from '@/theme';
+import { colors, radius } from '@/theme';
 
-type Mode = 'accedi' | 'registrati' | 'password' | 'elimina';
+type Mode = 'accedi' | 'registrati' | 'password' | 'cambia' | 'codice' | 'elimina';
 
 const TEXT: Record<Mode, { overline: string; title: string; save: string; icon: IconName }> = {
   accedi: { overline: 'ACCOUNT CARIFY', title: 'Accedi', save: 'Accedi', icon: 'login' },
   registrati: { overline: 'ACCOUNT CARIFY', title: 'Crea un account', save: 'Crea account', icon: 'account-plus-outline' },
-  password: { overline: 'ACCOUNT CARIFY', title: 'Reimposta la password', save: 'Invia email', icon: 'email-fast-outline' },
+  password: { overline: 'ACCOUNT CARIFY', title: 'Password dimenticata', save: 'Salva password', icon: 'lock-reset' },
+  cambia: { overline: 'ACCOUNT', title: 'Cambia password', save: 'Salva password', icon: 'lock-reset' },
+  codice: { overline: 'ACCOUNT', title: 'Nuovo codice di recupero', save: 'Crea codice', icon: 'key-variant' },
   elimina: { overline: 'ACCOUNT', title: 'Elimina account', save: 'Elimina', icon: 'trash-can-outline' },
 };
 
@@ -28,20 +28,23 @@ export default function AccessScreen() {
   const store = useStore();
   const [email, setEmail] = useState(auth.user?.email ?? '');
   const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [recovery, setRecovery] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Codice di recupero da mostrare una volta sola (dopo la registrazione o un nuovo codice) */
+  const [shownCode, setShownCode] = useState<string | null>(null);
   const t = TEXT[mode];
   const hasLocalData = store.vehicles.length > 0 || store.expenses.length > 0;
-  const device = Platform.OS === 'web' ? 'questo computer' : 'questo telefono';
-  // account creati con Google / Apple: niente password, si conferma accedendo di nuovo con quel servizio
-  const methods = auth.user?.methods ?? [];
-  const hasPassword = methods.includes('password');
-  const socialName = methods.includes('google.com') ? 'Google' : methods.includes('apple.com') ? 'Apple' : '';
+  const device = Platform.OS === 'web' ? 'questo dispositivo' : 'questo telefono';
+  const needsEmail = mode === 'accedi' || mode === 'registrati' || mode === 'password';
+  const choosesPassword = mode === 'registrati' || mode === 'password' || mode === 'cambia';
 
   const switchMode = (m: Mode) => {
     setError(null);
     setPassword('');
+    setNewPassword('');
     router.setParams({ mode: m });
   };
 
@@ -49,21 +52,29 @@ export default function AccessScreen() {
     if (busy) return;
     setError(null);
     const mail = email.trim();
-    if (mode !== 'elimina' && !/^\S+@\S+\.\S+$/.test(mail)) return setError("Inserisci un indirizzo email valido.");
-    if (mode !== 'password' && !password && (mode !== 'elimina' || hasPassword)) return setError('Inserisci la password.');
-    if (mode === 'registrati' && password.length < 6) return setError('La password deve avere almeno 6 caratteri.');
+    if (needsEmail && !/^\S+@\S+\.\S+$/.test(mail)) return setError('Inserisci un indirizzo email valido.');
+    if (mode === 'password' && !recovery.trim()) return setError('Inserisci il codice di recupero.');
+    if (mode !== 'password' && !password) return setError(mode === 'accedi' || mode === 'registrati' ? 'Inserisci la password.' : 'Inserisci la password attuale.');
+    const chosen = mode === 'registrati' ? password : newPassword;
+    if (choosesPassword && chosen.length < 6) return setError('La nuova password deve avere almeno 6 caratteri.');
     setBusy(true);
     try {
       if (mode === 'accedi') await auth.signIn(mail, password);
-      else if (mode === 'registrati') await auth.signUp(mail, password);
-      else if (mode === 'password') {
-        await auth.resetPassword(mail);
-        notify('Email inviata', `Abbiamo inviato a ${mail} un link per scegliere una nuova password. Controlla anche la cartella spam.`);
-        setBusy(false);
-        return switchMode('accedi');
+      else if (mode === 'registrati') {
+        setShownCode(await auth.signUp(mail, password));
+        return setBusy(false);
+      } else if (mode === 'password') {
+        setShownCode(await auth.resetPassword(mail, recovery, newPassword));
+        return setBusy(false);
+      } else if (mode === 'cambia') {
+        await auth.changePassword(password, newPassword);
+        notify('Password cambiata', 'Gli altri dispositivi dovranno accedere di nuovo con la nuova password.');
+      } else if (mode === 'codice') {
+        setShownCode(await auth.newRecoveryCode(password));
+        return setBusy(false);
       } else {
-        if (!(await store.deleteAccount(hasPassword ? password : undefined))) return setBusy(false);
-        notify('Account eliminato', 'Il tuo account e i dati salvati nel cloud sono stati eliminati.');
+        if (!(await store.deleteAccount(password))) return setBusy(false);
+        notify('Account eliminato', 'Il tuo account e i dati salvati sul server sono stati eliminati.');
       }
       closeModal();
     } catch (e) {
@@ -72,30 +83,7 @@ export default function AccessScreen() {
     setBusy(false);
   };
 
-  const socialSignIn = async (which: 'google' | 'apple') => {
-    if (busy) return;
-    setError(null);
-    setBusy(true);
-    try {
-      const ok = which === 'google' ? await auth.signInWithGoogle() : await auth.signInWithApple();
-      setBusy(false);
-      if (ok) closeModal();
-      return;
-    } catch (e) {
-      setError(cloudErrorMessage(e));
-    }
-    setBusy(false);
-  };
-
-  if (!auth.enabled) {
-    return (
-      <ModalShell overline="ACCOUNT CARIFY" title="Account non disponibili" onSave={closeModal} saveLabel="Chiudi">
-        <T v="body" c={colors.ink2}>
-          Questa versione di Carify non è collegata a un server: i dati restano su {device}.
-        </T>
-      </ModalShell>
-    );
-  }
+  if (shownCode) return <RecoveryCode code={shownCode} afterReset={mode === 'password'} />;
 
   return (
     <ModalShell overline={t.overline} title={t.title} onSave={submit} saveLabel={busy ? 'Attendi…' : t.save} saveIcon={t.icon}>
@@ -106,11 +94,13 @@ export default function AccessScreen() {
       )}
       {mode === 'password' && (
         <T v="body" c={colors.ink2}>
-          Inserisci l&apos;email del tuo account: ti invieremo un link per scegliere una nuova password.
+          Usa il codice di recupero che Carify ti ha mostrato quando hai creato l&apos;account (16 caratteri, es. ABCD-EFGH-…).
         </T>
       )}
-      {(mode === 'accedi' || mode === 'registrati') && (
-        <SocialButtons onGoogle={() => socialSignIn('google')} onApple={() => socialSignIn('apple')} disabled={busy} />
+      {mode === 'codice' && (
+        <T v="body" c={colors.ink2}>
+          Il codice di recupero serve se dimentichi la password. Creandone uno nuovo, quello vecchio non vale più.
+        </T>
       )}
       {mode === 'elimina' && (
         <Card style={{ gap: 6, borderColor: '#4a1e22', backgroundColor: '#1c1011' }}>
@@ -118,13 +108,13 @@ export default function AccessScreen() {
             Operazione definitiva
           </T>
           <T v="bodySm" c={colors.ink2}>
-            Verranno eliminati l&apos;account {auth.user?.email} e tutti i dati salvati nel cloud e su {device}: veicoli, spese, appuntamenti e foto. Non si può
+            Verranno eliminati l&apos;account {auth.user?.email} e tutti i dati salvati sul server e su {device}: veicoli, spese, appuntamenti e foto. Non si può
             annullare.
           </T>
         </Card>
       )}
 
-      {mode !== 'elimina' && (
+      {needsEmail && (
         <Field label="Email" icon="email-outline">
           <Input
             value={email}
@@ -135,40 +125,33 @@ export default function AccessScreen() {
             autoCorrect={false}
             autoComplete="email"
             textContentType={mode === 'registrati' ? 'username' : 'emailAddress'}
-            returnKeyType={mode === 'password' ? 'send' : 'next'}
-            onSubmitEditing={mode === 'password' ? submit : undefined}
+            returnKeyType="next"
             autoFocus={!email}
           />
         </Field>
       )}
 
-      {mode === 'elimina' && !hasPassword && (
-        <T v="body" c={colors.ink2}>
-          Per confermare ti chiederemo di accedere di nuovo con {socialName || 'il tuo account'}.
-        </T>
+      {mode === 'password' && (
+        <Field label="Codice di recupero" icon="key-variant">
+          <Input value={recovery} onChangeText={setRecovery} placeholder="XXXX-XXXX-XXXX-XXXX" autoCapitalize="characters" autoCorrect={false} autoFocus={!!email} />
+        </Field>
       )}
 
-      {mode !== 'password' && (mode !== 'elimina' || hasPassword) && (
-        <Field label={mode === 'elimina' ? 'Conferma con la password' : 'Password'} icon="lock-outline" hint={mode === 'registrati' ? 'Almeno 6 caratteri.' : undefined}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Input
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Password"
-                secureTextEntry={!show}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete={mode === 'registrati' ? 'new-password' : 'current-password'}
-                textContentType={mode === 'registrati' ? 'newPassword' : 'password'}
-                returnKeyType="go"
-                onSubmitEditing={submit}
-                autoFocus={mode === 'elimina' || !!email}
-              />
-            </View>
-            <IconButton name={show ? 'eye-off-outline' : 'eye-outline'} label={show ? 'Nascondi password' : 'Mostra password'} onPress={() => setShow((s) => !s)} />
-          </View>
-        </Field>
+      {mode !== 'password' && (
+        <PasswordField
+          label={mode === 'elimina' || mode === 'codice' ? 'Conferma con la password' : mode === 'cambia' ? 'Password attuale' : 'Password'}
+          value={password}
+          onChange={setPassword}
+          show={show}
+          onToggle={() => setShow((s) => !s)}
+          isNew={mode === 'registrati'}
+          hint={mode === 'registrati' ? 'Almeno 6 caratteri.' : undefined}
+          onSubmit={choosesPassword && mode !== 'registrati' ? undefined : submit}
+          autoFocus={mode !== 'accedi' && mode !== 'registrati' ? true : !!email}
+        />
+      )}
+      {(mode === 'password' || mode === 'cambia') && (
+        <PasswordField label="Nuova password" value={newPassword} onChange={setNewPassword} show={show} onToggle={() => setShow((s) => !s)} isNew hint="Almeno 6 caratteri." onSubmit={submit} />
       )}
 
       <FormError message={error} />
@@ -188,15 +171,81 @@ export default function AccessScreen() {
         <View style={{ gap: 14, marginTop: 4 }}>
           <LinkText text="Password dimenticata?" onPress={() => switchMode('password')} />
           <LinkText text="Non hai un account? Creane uno" onPress={() => switchMode('registrati')} />
+          <T v="bodySm" c={colors.ink3}>
+            Avevi un account Carify prima del passaggio al nuovo server? Crea un nuovo account con la stessa email: i dati presenti su {device} verranno salvati lì.
+          </T>
         </View>
-      )}
-      {mode === 'accedi' && appleSignInEnabled && Platform.OS === 'web' && (
-        <T v="bodySm" c={colors.ink2}>
-          Hai creato l&apos;account con Apple? Per ora puoi usarlo solo nell&apos;app per iPhone.
-        </T>
       )}
       {mode === 'registrati' && <LinkText text="Hai già un account? Accedi" onPress={() => switchMode('accedi')} />}
       {mode === 'password' && <LinkText text="Torna all'accesso" onPress={() => switchMode('accedi')} />}
+    </ModalShell>
+  );
+}
+
+function PasswordField(p: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  show: boolean;
+  onToggle: () => void;
+  isNew?: boolean;
+  hint?: string;
+  onSubmit?: () => void;
+  autoFocus?: boolean;
+}) {
+  return (
+    <Field label={p.label} icon="lock-outline" hint={p.hint}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Input
+            value={p.value}
+            onChangeText={p.onChange}
+            placeholder="Password"
+            secureTextEntry={!p.show}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete={p.isNew ? 'new-password' : 'current-password'}
+            textContentType={p.isNew ? 'newPassword' : 'password'}
+            returnKeyType={p.onSubmit ? 'go' : 'next'}
+            onSubmitEditing={p.onSubmit}
+            autoFocus={p.autoFocus}
+          />
+        </View>
+        <IconButton name={p.show ? 'eye-off-outline' : 'eye-outline'} label={p.show ? 'Nascondi password' : 'Mostra password'} onPress={p.onToggle} />
+      </View>
+    </Field>
+  );
+}
+
+/** Codice di recupero mostrato una volta sola: serve a scegliere una nuova password senza email. */
+function RecoveryCode({ code, afterReset }: { code: string; afterReset: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      notify('Codice di recupero', code);
+    }
+  };
+  return (
+    <ModalShell overline="ACCOUNT CARIFY" title="Il tuo codice di recupero" onSave={closeModal} saveLabel="Ho salvato il codice" saveIcon="check">
+      <T v="body" c={colors.ink2}>
+        {afterReset ? 'Password cambiata. ' : 'Account creato. '}
+        Se dimentichi la password, questo codice è l&apos;unico modo per sceglierne una nuova: Carify non usa l&apos;email. Salvalo nelle Note o in un
+        gestore di password.
+      </T>
+      <View style={{ padding: 18, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.surface, alignItems: 'center' }}>
+        <T v="headlineSm" selectable style={{ letterSpacing: 2, fontVariant: ['tabular-nums'] }}>
+          {code}
+        </T>
+      </View>
+      {Platform.OS === 'web' && <Button label={copied ? 'Copiato' : 'Copia codice'} icon={copied ? 'check' : 'content-copy'} variant="secondary" onPress={copy} />}
+      {afterReset && (
+        <T v="bodySm" c={colors.ink3}>
+          Il codice che hai appena usato non vale più: d&apos;ora in poi serve questo.
+        </T>
+      )}
     </ModalShell>
   );
 }

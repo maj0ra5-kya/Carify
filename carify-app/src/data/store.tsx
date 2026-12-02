@@ -6,7 +6,9 @@ import { deleteAllPhotos, deletePhoto, loadPhotos, migrateInlinePhoto } from '@/
 import { syncPush } from '@/lib/push';
 import { AccountUser, useAuth } from './auth';
 import { emptyState } from './seed';
-import { clearSyncMeta, CloudSync, loadSyncMeta, normalizeState, photosOf, SyncInfo, wipeAccountData } from './sync';
+import { notify } from '@/lib/confirm';
+import { pickUpTransfer } from '@/lib/transfer';
+import { clearSyncMeta, CloudSync, loadSyncMeta, normalizeState, photosOf, SyncInfo } from './sync';
 import { actionItems, computeObligations, Obligation, SERVICE_KINDS } from '@/lib/obligations';
 import type { AppState, Deadline, Expense, Profile, Settings, ServiceKind, Vehicle } from './types';
 
@@ -98,6 +100,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
+        // dati in arrivo dal vecchio indirizzo dell'app web (vanno scritti prima di caricarli)
+        const transfer = await pickUpTransfer();
+        if (transfer?.moved) setTimeout(() => notify('Dati spostati', `Carify ha portato qui ${transfer.vehicles === 1 ? 'il tuo veicolo' : `i tuoi ${transfer.vehicles} veicoli`}, con spese, scadenze e foto. Ora aggiungi Carify alla Home da questo indirizzo.`), 600);
+        else if (transfer && transfer.error && transfer.error !== 'kept') setTimeout(() => notify('Trasloco non riuscito', 'Il codice è scaduto o è già stato usato. Riapri il vecchio indirizzo e premi di nuovo "Sposta i miei dati".'), 600);
         await loadPhotos();
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -135,7 +141,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     loadSyncMeta().then((meta) => {
       if (cancelled) return;
-      engine = new CloudSync(accountUid, meta, () => stateRef.current, setState, (info) => setSyncInfo({ uid: accountUid, info }));
+      engine = new CloudSync(accountUid, () => authRef.current.token, meta, () => stateRef.current, setState, (info) => setSyncInfo({ uid: accountUid, info }));
       engineRef.current = engine;
       engine.start();
     });
@@ -340,8 +346,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         engineRef.current?.stop();
         engineRef.current = null;
         await unregisterPush();
-        await wipeAccountData(a.user.uid);
-        await a.deleteUserRaw();
+        // il server cancella insieme account, dati e foto
+        await a.deleteUserRaw(password);
         clearLocal();
         return true;
       },

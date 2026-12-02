@@ -1,30 +1,25 @@
-import {
-  createUserWithEmailAndPassword,
-  deleteUser,
-  EmailAuthProvider,
-  onAuthStateChanged,
-  reauthenticateWithCredential,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut as fbSignOut,
-  updateProfile,
-  User,
-} from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { cloudEnabled, firebase } from '@/lib/firebase';
-import { reauthenticateSocial, signInWithApple, signInWithGoogle, socialAvailability } from '@/lib/socialAuth';
-import type { SocialProvider, SocialResult } from '@/lib/socialTypes';
+import { api, CloudError, cloudEnabled } from '@/lib/cloud';
 
-/** Metodo con cui si accede all'account */
-export type SignInMethod = 'password' | SocialProvider;
+/**
+ * Account Carify (email e password) sul server di Carify su Vercel: ha preso il posto di Firebase Authentication.
+ * Il token della sessione resta su questo dispositivo; senza email, "password dimenticata" usa il codice di recupero
+ * mostrato alla creazione dell'account.
+ */
+
+export type SignInMethod = 'password';
 
 export interface AccountUser {
   uid: string;
   email: string;
-  /** Nome dell'account Google / Apple, se c'è */
   name?: string;
-  /** Metodi collegati all'account (email e password, Google, Apple) */
   methods: SignInMethod[];
+}
+
+interface Session {
+  token: string;
+  user: AccountUser;
 }
 
 interface Auth {
@@ -32,122 +27,116 @@ interface Auth {
   enabled: boolean;
   ready: boolean;
   user: AccountUser | null;
-  /** Quali accessi alternativi sono disponibili su questo dispositivo */
+  /** Token per le chiamate al server (sincronizzazione, foto) */
+  token: string | null;
+  /** Accessi con Google / Apple: non più disponibili */
   social: { google: boolean; apple: boolean };
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
-  /** Accesso o registrazione con Google / Apple. false se l'utente ha annullato. */
+  /** Crea l'account e ritorna il codice di recupero da mostrare una volta sola */
+  signUp: (email: string, password: string) => Promise<string>;
   signInWithGoogle: () => Promise<boolean>;
   signInWithApple: () => Promise<boolean>;
-  resetPassword: (email: string) => Promise<void>;
-  /** Solo l'uscita da Firebase: la pulizia dei dati locali la fa lo store */
+  /** Password dimenticata: nuova password con il codice di recupero. Ritorna il nuovo codice. */
+  resetPassword: (email: string, recoveryCode: string, password: string) => Promise<string>;
+  /** Cambia password (chiude le altre sessioni) */
+  changePassword: (current: string, password: string) => Promise<void>;
+  /** Nuovo codice di recupero (con conferma della password) */
+  newRecoveryCode: (password: string) => Promise<string>;
+  /** Solo l'uscita dall'account: la pulizia dei dati locali la fa lo store */
   signOutRaw: () => Promise<void>;
-  /**
-   * Conferma l'identità (richiesto da Firebase prima di eliminare l'account): con la password
-   * se l'account ce l'ha, altrimenti chiedendo di nuovo l'accesso con Google / Apple. false se annullato.
-   */
+  /** Conferma l'identità con la password prima di azioni delicate. false se manca la password. */
   reauthenticate: (password?: string) => Promise<boolean>;
-  deleteUserRaw: () => Promise<void>;
+  /** Elimina account, dati e foto dal server (serve la password) */
+  deleteUserRaw: (password?: string) => Promise<void>;
 }
 
+const SESSION_KEY = 'carify/auth/v1';
 const Ctx = createContext<Auth | null>(null);
-
-const fail = (code: string) => Object.assign(new Error(code), { code });
-
-const need = () => {
-  const fb = firebase();
-  if (!fb) throw fail('auth/configuration-not-found');
-  return fb;
-};
-
-function toAccount(u: User): AccountUser {
-  const methods = u.providerData.map((p) => p.providerId).filter((p): p is SignInMethod => p === 'password' || p === 'google.com' || p === 'apple.com');
-  return { uid: u.uid, email: u.email ?? u.providerData.find((p) => p.email)?.email ?? '', name: u.displayName ?? undefined, methods };
-}
-
-/** "credenziale non valida" in un accesso con Google/Apple non riguarda la password: messaggio dedicato */
-async function social(run: () => Promise<SocialResult>) {
-  try {
-    return await run();
-  } catch (e) {
-    const code = (e as { code?: string })?.code;
-    if (code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') throw fail('carify/social-failed');
-    throw e;
-  }
-}
+const fail = (code: string) => new CloudError(code);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AccountUser | null>(null);
-  const [ready, setReady] = useState(!cloudEnabled);
-  const [socialOk, setSocialOk] = useState({ google: false, apple: false });
+  const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(false);
 
+  const save = async (s: Session | null) => {
+    setSession(s);
+    if (s) await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else await AsyncStorage.removeItem(SESSION_KEY);
+  };
+
+  // all'avvio: riprende la sessione salvata e controlla (se c'è rete) che sia ancora valida
   useEffect(() => {
-    const fb = firebase();
-    if (!fb) return;
-    socialAvailability()
-      .then(setSocialOk)
-      .catch(() => {});
-    return onAuthStateChanged(fb.auth, (u) => {
-      setUser(u ? toAccount(u) : null);
+    (async () => {
+      let saved: Session | null = null;
+      try {
+        const raw = await AsyncStorage.getItem(SESSION_KEY);
+        saved = raw ? (JSON.parse(raw) as Session) : null;
+      } catch {
+        saved = null;
+      }
+      setSession(saved);
       setReady(true);
-    });
+      if (!saved) return;
+      try {
+        const r = await api<{ user: AccountUser }>('/api/auth/me', { method: 'POST', body: {}, token: saved.token });
+        if (r.user.email !== saved.user.email) await save({ token: saved.token, user: r.user });
+      } catch (e) {
+        // sessione chiusa altrove (cambio password, account eliminato): si esce; senza rete si resta connessi
+        if ((e as CloudError).status === 401) await save(null);
+      }
+    })();
   }, []);
 
-  const value = useMemo<Auth>(
-    () => ({
+  const value = useMemo<Auth>(() => {
+    const token = session?.token ?? null;
+    const authed = <T,>(action: string, body: object) => {
+      if (!token) throw fail('auth/user-token-expired');
+      return api<T>(`/api/auth/${action}`, { body, token });
+    };
+    return {
       enabled: cloudEnabled,
       ready,
-      user,
-      social: socialOk,
+      user: session?.user ?? null,
+      token,
+      social: { google: false, apple: false },
       signIn: async (email, password) => {
-        await signInWithEmailAndPassword(need().auth, email.trim(), password);
+        const r = await api<Session>('/api/auth/login', { body: { email: email.trim(), password } });
+        await save({ token: r.token, user: r.user });
       },
       signUp: async (email, password) => {
-        await createUserWithEmailAndPassword(need().auth, email.trim(), password);
+        const r = await api<Session & { recoveryCode: string }>('/api/auth/signup', { body: { email: email.trim(), password } });
+        await save({ token: r.token, user: r.user });
+        return r.recoveryCode;
       },
-      signInWithGoogle: async () => !!(await social(() => signInWithGoogle(need().auth))),
-      signInWithApple: async () => {
-        const r = await social(() => signInWithApple(need().auth));
-        if (!r) return false;
-        // Apple dà il nome solo al primo accesso: lo salviamo nell'account
-        if (r.name && !r.result.user.displayName) {
-          await updateProfile(r.result.user, { displayName: r.name }).catch(() => {});
-          setUser(toAccount(r.result.user));
-        }
-        return true;
+      signInWithGoogle: async () => false,
+      signInWithApple: async () => false,
+      resetPassword: async (email, recoveryCode, password) => {
+        if (!recoveryCode.trim()) throw fail('carify/missing-recovery');
+        const r = await api<Session & { recoveryCode: string }>('/api/auth/reset', { body: { email: email.trim(), recoveryCode, password } });
+        await save({ token: r.token, user: r.user });
+        return r.recoveryCode;
       },
-      resetPassword: async (email) => {
-        const { auth } = need();
-        auth.languageCode = 'it';
-        await sendPasswordResetEmail(auth, email.trim());
+      changePassword: async (current, password) => {
+        const r = await authed<Session>('password', { current, password });
+        await save({ token: r.token, user: r.user });
       },
+      newRecoveryCode: async (password) => (await authed<{ recoveryCode: string }>('recovery', { password })).recoveryCode,
       signOutRaw: async () => {
-        await fbSignOut(need().auth);
+        if (token) await api('/api/auth/logout', { body: {}, token }).catch(() => {});
+        await save(null);
       },
       reauthenticate: async (password) => {
-        const u = need().auth.currentUser;
-        if (!u) throw fail('auth/user-not-found');
-        const { methods, email } = toAccount(u);
-        if (methods.includes('password') && password) {
-          await reauthenticateWithCredential(u, EmailAuthProvider.credential(email, password));
-          return true;
-        }
-        if (methods.includes('password') && !methods.some((m) => m !== 'password')) throw fail('auth/missing-password');
-        const provider: SocialProvider = methods.includes('google.com') && socialOk.google ? 'google.com' : 'apple.com';
-        try {
-          return await reauthenticateSocial(u, provider);
-        } catch (e) {
-          if ((e as { code?: string })?.code === 'auth/invalid-credential') throw fail('carify/social-failed');
-          throw e;
-        }
+        if (!password) throw fail('auth/missing-password');
+        await authed('verify', { password });
+        return true;
       },
-      deleteUserRaw: async () => {
-        const u = need().auth.currentUser;
-        if (u) await deleteUser(u);
+      deleteUserRaw: async (password) => {
+        if (!password) throw fail('auth/missing-password');
+        await authed('delete', { password });
+        await save(null);
       },
-    }),
-    [ready, user, socialOk],
-  );
+    };
+  }, [ready, session]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

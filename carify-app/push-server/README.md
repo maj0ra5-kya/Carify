@@ -1,33 +1,46 @@
-# carify-push — server delle notifiche (Vercel)
+# Server di Carify (Vercel)
 
-Fa arrivare i promemoria delle scadenze alla versione web installata di Carify (PWA) anche **ad app chiusa**.
-Usa lo standard Web Push (chiavi VAPID proprie) e un archivio privato Vercel Blob: non servono Firebase né un account Carify.
+Un solo progetto Vercel (`carify-push`) ospita tutto Carify, al posto di Firebase:
 
-## Come funziona
+- **l'app web (PWA)** su https://carifyapp.vercel.app, copiata in `public/` da `npm run deploy`
+- **le funzioni del server** in `api/`
 
-1. Con le notifiche attive l'app iscrive il browser (`pushManager.subscribe`, chiave pubblica da `GET /api/register`)
-   e invia a `POST /api/register` l'iscrizione e i promemoria futuri (al massimo 60), calcolati come nell'app iPhone.
-   Il server li salva in `devices/<id>.json` nel Blob store privato. Si accettano solo iscrizioni dei servizi push
-   dei browser (Apple, Google, Mozilla, Microsoft).
-2. Vercel avvia `GET /api/cron` ogni mattina (`vercel.json`, 8:00 UTC, cioè 9–10 in Italia): il server invia i promemoria arrivati,
-   ricorda quelli già inviati ed elimina le iscrizioni scadute.
-3. Il service worker della PWA (`pwa/sw.template.js`) mostra la notifica e, al tocco, apre la scadenza o il veicolo.
+| Funzione | A cosa serve |
+|---|---|
+| `api/auth.js` | account con email e password: registrazione, accesso, uscita, cambio password, password dimenticata con **codice di recupero**, eliminazione |
+| `api/sync.js` | dati dell'account (veicoli, spese, scadenze) con numero di revisione: la scrittura riesce solo se nessun altro dispositivo ha salvato prima |
+| `api/photos.js` | foto dei veicoli e del profilo |
+| `api/transfer.js` | trasloco dei dati dal vecchio indirizzo `carify-app-7k3m.web.app` (codice monouso, valido un'ora) |
+| `api/register.js`, `api/cron.js`, `api/test.js` | notifiche push dei promemoria (Web Push), invio ogni mattina e notifica di prova |
+| `api/calendar.js` | calendario sincronizzato (`/cal/<id>.ics`, iscrizione webcal) |
 
-## Variabili d'ambiente (create da `setup.ps1`)
+## Dati
+
+- **Neon Postgres** (`carify-db`, piano gratuito, collegato dal Marketplace di Vercel): utenti, sessioni, dati, foto, traslochi.
+  Le tabelle si creano da sole alla prima richiesta (`lib/db.js`).
+- **Vercel Blob** privato: iscrizioni alle notifiche e calendari sincronizzati.
+
+Sicurezza: password e codici di recupero con scrypt; sessioni con token casuali di cui il database conserva solo l'impronta;
+limite ai tentativi per email e per indirizzo IP; CORS solo per l'app (web, PC `app://carify`); l'app per iPhone non usa CORS.
+Non essendoci un servizio email, la password dimenticata si recupera solo con il codice mostrato alla creazione dell'account.
+
+## Variabili d'ambiente (Vercel › Settings › Environment Variables)
 
 | Nome | Contenuto |
 |---|---|
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | chiavi Web Push di Carify |
-| `CRON_SECRET` | stringa casuale; Vercel la usa per avviare `/api/cron` |
+| `DATABASE_URL` (e simili) | impostate da Vercel collegando il database Neon |
 | `BLOB_READ_WRITE_TOKEN` | impostata da Vercel collegando il Blob store |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | chiavi Web Push di Carify (create da `setup.ps1`) |
+| `CRON_SECRET` | stringa casuale; Vercel la usa per avviare `/api/cron` |
 
-Se si rigenerano le chiavi VAPID, le iscrizioni esistenti smettono di funzionare finché l'app non viene riaperta.
+## Pubblicare
 
-## Prima pubblicazione
+Dalla cartella `carify-app`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
+npm.cmd run deploy
 ```
 
-Aggiornamenti successivi: `npx.cmd vercel deploy --prod` da questa cartella.
-Se l'indirizzo finale non è `https://carify-push.vercel.app`, aggiorna `PUSH_SERVER` in `src/lib/push.ts` e ripubblica la PWA.
+costruisce la PWA, la copia in `push-server/public` e pubblica il progetto su Vercel.
+Prima configurazione di un progetto nuovo: `powershell -ExecutionPolicy Bypass -File .\setup.ps1`, poi
+`npx.cmd vercel integration add neon` (database).

@@ -10,6 +10,7 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import type { Deadline, Expense, Vehicle } from '@/data/types';
+import { SERVER } from './cloud';
 import { notify } from './confirm';
 import { computeObligations, serviceMeta } from './obligations';
 
@@ -169,8 +170,8 @@ export async function openInCalendar(ics: string, fileName: string) {
 
 // ---------- calendario sincronizzato (iscrizione webcal) ----------
 
-/** Server di Carify su Vercel (push-server/). */
-export const CALENDAR_SERVER = 'https://carify-push.vercel.app';
+/** Server di Carify su Vercel (push-server/): gli indirizzi dei calendari restano sempre completi. */
+export const CALENDAR_SERVER = SERVER;
 const FEED_KEY = 'carify/calendar/feed';
 const FEED_LAST_KEY = 'carify/calendar/last';
 

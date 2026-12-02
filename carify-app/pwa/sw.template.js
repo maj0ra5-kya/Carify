@@ -41,8 +41,8 @@ self.addEventListener('fetch', (event) => {
   // Firebase, Google e ogni altro dominio passano sempre dalla rete
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
-  // percorsi riservati di Firebase (accesso, configurazione) e pagina di accesso dall'app: sempre e solo rete
-  if (url.pathname.startsWith('/__/') || url.pathname === '/accedi.html') return;
+  // server di Carify (account, dati, foto, calendario): sempre e solo rete, mai copie salvate
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/cal/')) return;
   // solo le pagine dell'app (senza estensione) diventano la copia offline di index.html
   if (req.mode === 'navigate' && /\.[^/]+$/.test(url.pathname)) return;
 
@@ -75,7 +75,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ---------- notifiche push (inviate dal server di Carify tramite Firebase Cloud Messaging) ----------
+// ---------- notifiche push (inviate dal server di Carify con Web Push) ----------
 
 self.addEventListener('push', (event) => {
   let payload = {};

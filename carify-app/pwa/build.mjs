@@ -1,8 +1,8 @@
 // Costruisce Carify come PWA (app installabile dal browser, anche offline) nella cartella web-build/.
-// Uso: npm run pwa:build   ·   poi npm run pwa:serve per provarla su http://localhost:8095
+// Uso: npm run pwa:build (poi npm run pwa:serve per provarla su http://localhost:8095) · npm run deploy la pubblica su Vercel
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,13 +14,39 @@ const BG = '#060606';
 rmSync(out, { recursive: true, force: true });
 execSync(`npx expo export --platform web --output-dir web-build`, { cwd: root, stdio: 'inherit' });
 
-// pagine statiche già pubblicate su Firebase Hosting (accedi.html per l'accesso dall'app per PC);
-// la loro index.html viene sostituita dall'app
-for (const f of readdirSync(join(root, 'hosting'))) {
-  if (f !== 'index.html') cpSync(join(root, 'hosting', f), join(out, f), { recursive: true });
+// icone e manifest
+// Vercel (come Firebase) non pubblica le cartelle chiamate node_modules: Expo ci mette i font delle icone.
+// Si spostano in assets/vendor e si aggiornano i riferimenti nel codice dell'app.
+if (existsSync(join(out, 'assets', 'node_modules'))) {
+  renameSync(join(out, 'assets', 'node_modules'), join(out, 'assets', 'vendor'));
+  const jsDir = join(out, '_expo', 'static', 'js', 'web');
+  // i file modificati cambiano anche nome (l'impronta nel nome dice ai browser che il contenuto è nuovo)
+  const renamed = new Map();
+  for (const f of readdirSync(jsDir).filter((n) => n.endsWith('.js'))) {
+    const p = join(jsDir, f);
+    const src = readFileSync(p, 'utf8');
+    if (!src.includes('/assets/node_modules/')) continue;
+    const fixed = src.split('/assets/node_modules/').join('/assets/vendor/');
+    const name = f.replace(/\.js$/, `-${createHash('sha256').update(fixed).digest('hex').slice(0, 8)}.js`);
+    writeFileSync(join(jsDir, name), fixed);
+    rmSync(p);
+    renamed.set(f, name);
+  }
+  const fixRefs = (p) => {
+    let src = readFileSync(p, 'utf8');
+    let changed = false;
+    for (const [from, to] of renamed) {
+      if (src.includes(from)) {
+        src = src.split(from).join(to);
+        changed = true;
+      }
+    }
+    if (changed) writeFileSync(p, src);
+  };
+  fixRefs(join(out, 'index.html'));
+  for (const f of readdirSync(jsDir).filter((n) => n.endsWith('.js'))) fixRefs(join(jsDir, f));
 }
 
-// icone e manifest
 cpSync(join(here, 'icons'), join(out, 'icons'), { recursive: true });
 const manifest = {
   id: '/',
@@ -87,6 +113,16 @@ html = html
         var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
         if (ios && standalone) document.documentElement.classList.add('ios-app');
+
+        // trasloco dal vecchio indirizzo: il codice esce subito dall'indirizzo (e dalla cronologia), l'app lo legge da qui
+        try {
+          var u = new URL(location.href), code = u.searchParams.get('trasloco');
+          if (code) {
+            sessionStorage.setItem('carify-trasloco', code);
+            u.searchParams.delete('trasloco');
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+          }
+        } catch (e) {}
 
         // diagnostica nascosta: 5 tocchi rapidi nell'angolo in alto a sinistra (sul logo) mostrano le misure dello schermo
         var taps = [];
