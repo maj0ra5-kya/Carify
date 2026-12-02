@@ -1,6 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { api, CloudError, cloudEnabled } from '@/lib/cloud';
+import { clearSession, loadSession, saveSession } from '@/lib/sessionStore';
 
 /**
  * Account Carify (email e password) sul server di Carify su Vercel: ha preso il posto di Firebase Authentication.
@@ -50,7 +50,6 @@ interface Auth {
   deleteUserRaw: (password?: string) => Promise<void>;
 }
 
-const SESSION_KEY = 'carify/auth/v1';
 const Ctx = createContext<Auth | null>(null);
 const fail = (code: string) => new CloudError(code);
 
@@ -60,8 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const save = async (s: Session | null) => {
     setSession(s);
-    if (s) await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(s));
-    else await AsyncStorage.removeItem(SESSION_KEY);
+    if (s) await saveSession(JSON.stringify(s));
+    else await clearSession();
   };
 
   // all'avvio: riprende la sessione salvata e controlla (se c'è rete) che sia ancora valida
@@ -69,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       let saved: Session | null = null;
       try {
-        const raw = await AsyncStorage.getItem(SESSION_KEY);
+        const raw = await loadSession();
         saved = raw ? (JSON.parse(raw) as Session) : null;
       } catch {
         saved = null;
