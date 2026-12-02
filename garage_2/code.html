@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="it"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Geist:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"inverse-primary": "#bd0345", error: "#ffb4ab", "on-primary": "#670022", outline: "#aa888c", "on-primary-fixed-variant": "#910033", background: "#151313", "inverse-surface": "#e7e1e1", "surface-container-low": "#1d1b1b", "tertiary-fixed": "#5ef8f4", "on-secondary": "#502400", "on-error": "#690005", "tertiary-container": "#00a19e", "on-surface": "#e7e1e1", "on-background": "#e7e1e1", "error-container": "#93000a", "primary-fixed-dim": "#ffb2bb", secondary: "#ffb785", "secondary-fixed-dim": "#ffb785", "surface-dim": "#151313", "on-error-container": "#ffdad6", "surface-container-lowest": "#0f0e0e", "on-primary-fixed": "#400012", "outline-variant": "#5b4043", "secondary-fixed": "#ffdcc6", "surface-variant": "#373434", "on-secondary-container": "#542600", tertiary: "#35dcd8", "on-tertiary-fixed": "#00201f", "secondary-container": "#f17b00", "surface-container-highest": "#373434", "on-secondary-fixed-variant": "#723600", "on-tertiary-fixed-variant": "#00504e", "surface-bright": "#3b3838", "surface-tint": "#ffb2bb", "on-tertiary": "#003736", primary: "#ffb2bb", "primary-fixed": "#ffd9dd", "inverse-on-surface": "#323030", "on-secondary-fixed": "#301400", "surface-container": "#211f1f", "tertiary-fixed-dim": "#35dcd8", surface: "#151313", "on-surface-variant": "#e3bdc1", "primary-container": "#ff4f76", "surface-container-high": "#2c2929", "on-tertiary-container": "#00302e", "on-primary-container": "#5a001d"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {margin: "1rem", gutter: "1rem", "space-md": "1rem", "space-xl": "2rem", "space-lg": "1.5rem", "margin-tablet": "2rem", "gutter-sm": "0.75rem", "space-xs": "0.25rem", "space-sm": "0.5rem"}, fontFamily: {"headline-md": ["Archivo Narrow"], display: ["Roboto Flex"], "title-md": ["Geist"], "metric-xl": ["Archivo Narrow"], "headline-lg": ["Archivo Narrow"], "label-technical": ["Geist"], "body-sm": ["Geist"], "label-md": ["Geist"], "headline-sm": ["Archivo Narrow"], "metric-md": ["Archivo Narrow"], "body-md": ["Geist"], "label-lg": ["Geist"], "body-lg": ["Geist"], headline: ["Roboto Flex"], body: ["Roboto Flex"], label: ["Roboto Flex"]}, fontSize: {"headline-md": ["24px", {lineHeight: "28px", fontWeight: "600"}], display: ["44px", {lineHeight: "48px", fontWeight: "700"}], "title-md": ["17px", {lineHeight: "22px", fontWeight: "600"}], "metric-xl": ["40px", {lineHeight: "44px", fontWeight: "700"}], "headline-lg": ["32px", {lineHeight: "36px", fontWeight: "700"}], "label-technical": ["10px", {lineHeight: "12px", fontWeight: "700"}], "body-sm": ["13px", {lineHeight: "18px", fontWeight: "400"}], "label-md": ["11px", {lineHeight: "14px", fontWeight: "600"}], "headline-sm": ["20px", {lineHeight: "24px", fontWeight: "600"}], "metric-md": ["28px", {lineHeight: "32px", fontWeight: "700"}], "body-md": ["14px", {lineHeight: "20px", fontWeight: "400"}], "label-lg": ["13px", {lineHeight: "16px", fontWeight: "600"}], "body-lg": ["16px", {lineHeight: "24px", fontWeight: "400"}]}}}};</script><style>@layer base { html, body { width: 100vw; margin: 0; padding: 0; min-height: 100%; background-color: #151313; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    .swipeable-alert {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .swipeable-alert:active {
+      cursor: grabbing;
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Carify Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDHXa38pFhy28GwuValoKs28NzxWoOlf-qFSwnsQX_i4AihZPUzZUNZocXglWUs1KNjcS-NLzxXLOxksOsFVO9BUgOrNLGuQeI8UYiplpVZaGD6ytA5d4VHr2QgjWRz_wuPXj_oqn-aWq-2676mR8BSEusZrAKnTw1CAsIrlxFD0Ta8lAtIdlrW2mk7s0bIUTtebRAdJ3_90ZK1MeKjGFKepJ8cX_LUmzgiA4oNSrwHJQ"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Carify</span><span class="font-label-technical text-label-technical uppercase tracking-widest text-primary">Garage</span></div></div><div class="flex items-center gap-space-sm"><div class="hidden xs:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-high"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span><span class="font-label-technical text-label-technical text-tertiary uppercase">OBD-II OK</span></div><button aria-label="Profilo di Marco" class="flex items-center justify-center p-0.5 rounded-full ring-2 ring-outline-variant hover:ring-primary transition-all duration-200 focus:outline-none"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEPnlJSKTaKv6_F5pkTn-fsL36gczZu8avQvw53LgZfERZ_lr3B8JCXi4sB96-ZjHSVMpqj8ysK65dk9NhZCL1UXRw6BfxuQq1mymHSA808Zi1QL4IXLiQf5xkjeAAOugZp8zLeCdJ_FnmyFxSJRB8tjwUQwzCsOKHk1HdD2Ht68SNqC8dUliSpwM4Y-tIKVlAcXZiU1AjnVgSKAaWbqFwwrBLQwYxvh6DT7nzL-kq"/></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface"><div class="flex flex-col w-full pb-8">
+<!-- Sub-Header telemetry state banner -->
+<!-- Priority Maintenance Alert Banner (Swipeable) -->
+<div class="px-margin mt-space-sm overflow-hidden transition-[max-height,margin,opacity] duration-300 ease-out" id="maintenance-alert-wrapper">
+<div class="swipeable-alert relative rounded-xl bg-surface-container-low px-3 py-2 border border-tertiary/20 flex items-center justify-between shadow-sm will-change-transform" id="maintenance-alert-card">
+<div class="flex items-center gap-2 min-w-0 pointer-events-none">
+<div class="w-6 h-6 rounded-md bg-tertiary-container/20 flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<div class="flex items-center gap-1.5 min-w-0 truncate">
+<span class="font-label-technical text-label-technical uppercase tracking-wider text-tertiary font-bold flex-shrink-0">Completato</span>
+<span class="text-outline-variant text-[12px]">•</span>
+<span class="font-body-sm text-body-sm text-on-surface truncate">Revisione Ministeriale · <span class="text-on-surface-variant">Alfa Romeo Giulia</span></span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 flex-shrink-0">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase tracking-wider px-2 py-0.5 rounded bg-surface-container pointer-events-none">Regolare</span>
+<button aria-label="Chiudi avviso" class="flex items-center justify-center w-6 h-6 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" id="close-alert-btn">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Primary Featured Vehicle Card -->
+<div class="px-margin mt-space-md">
+<div class="rounded-xl bg-surface-container overflow-hidden shadow-xl shadow-black/60 relative">
+<!-- Ambient crimson glow edge -->
+<div class="absolute top-0 right-0 w-44 h-44 bg-primary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Vehicle Visual Header with Overlaid Badges -->
+<div class="relative w-full h-44 bg-surface-container-low overflow-hidden">
+<img class="w-full h-full object-cover object-center" data-alt="Sleek Italian sports sedan Alfa Romeo Giulia in metallic dark carbon gray parked inside a high-contrast minimalist garage, moody studio rim lighting highlighting aerodynamic sculptured curves, cinematic ambient glow in deep red and cyan accents, ultra-refined automotive cockpit aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcQqZuqEm7xRmLhFsrRX9xqXXOfNev73w0IPuWl4tiYl7PplhPJ7shTRQJJkrcTIHItUznWx3CfUwsn68NlUyoTu8wnQlUepajHSJ5u0fuEOZNBOBWo-owKa8im7Rl5HfASWbSXsvpHhAtvqW1pFs26B9HWHszxbLwPYNR1RMGStinHZw1WrxPBRflUcJRlmH-BYr_SlQLBiCBslUfVfTZJEw_oXFkEik7WLhwCw6o"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/40 to-transparent"></div>
+<div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/80 backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-technical text-label-technical uppercase tracking-wider text-primary">Veicolo principale · Marco</span>
+</div>
+<span class="font-label-technical text-label-technical px-2 py-0.5 rounded-md bg-surface-container-high/90 text-on-surface-variant backdrop-blur-sm">
+            Targa: GF 834 TL
+          </span>
+</div>
+<div class="absolute bottom-2 left-4 right-4 flex items-end justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface leading-tight tracking-tight">Alfa Romeo Giulia</h2>
+</div>
+<span class="font-label-technical text-label-technical px-2.5 py-1 rounded-full bg-tertiary-container/30 text-tertiary font-bold uppercase tracking-wider">
+            100% Efficienza
+          </span>
+</div>
+</div>
+<!-- Specs & Health Core -->
+<div class="p-4 pt-3 flex flex-col gap-3">
+<div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm bg-surface-container-low px-3 py-2 rounded-lg">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<span class="truncate">Ultimo tagliando a <strong class="text-on-surface font-semibold">65.000 km</strong></span>
+</div>
+<span class="font-label-technical text-label-technical uppercase tracking-wider text-on-surface-variant">Rev. 15/01/27</span>
+</div>
+<!-- Telemetry Gauges Tiles -->
+<div class="grid grid-cols-2 gap-2.5">
+<div class="bg-surface-container-high p-3 rounded-lg flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-technical text-label-technical uppercase tracking-wider text-on-surface-variant">Chilometraggio</span>
+<span class="material-symbols-outlined text-[16px] text-primary">speed</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-metric-md text-metric-md text-on-surface">74.500</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase">km</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 74.5%;"></div>
+</div>
+</div>
+<div class="bg-surface-container-high p-3 rounded-lg flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-technical text-label-technical uppercase tracking-wider text-on-surface-variant">Spesa Media Annua</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">euro_symbol</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-metric-md text-metric-md text-on-surface">450€</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase">/ anno</span>
+</div>
+</div>
+</div>
+<!-- Action Button with high-performance luminescence -->
+<button class="w-full h-12 mt-1 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg uppercase tracking-wider font-bold flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(255,79,118,0.35)] active:scale-[0.98] transition-all">
+<span>Apri dossier telemetrico</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Glance Maintenance Strip -->
+<div class="mt-space-lg flex flex-col gap-2.5"><div class="px-margin flex items-center justify-between"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-primary">build_circle</span><h3 class="font-headline-sm text-headline-sm uppercase tracking-wide text-on-surface">Prossimi Interventi</h3></div><div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span><span class="font-label-technical text-label-technical text-on-surface-variant uppercase tracking-widest">1 di 3 Schedati</span></div></div><div class="px-margin"><div class="relative"><div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-xl gap-0"><div class="w-full flex-shrink-0 snap-center bg-surface-container p-4 rounded-xl shadow-md flex flex-col justify-between min-h-[140px]"><div><div class="flex items-center justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-technical text-label-technical uppercase font-bold tracking-wider">Programmato</span><div class="flex items-center gap-1 text-secondary"><span class="material-symbols-outlined text-[16px]">pending_actions</span><span class="font-label-technical text-label-technical uppercase">Priorità Alta</span></div></div><h4 class="font-headline-sm text-headline-sm text-on-surface mb-1 leading-snug">Pastiglie Freni</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Impianto frenante ant. · Sostituzione prevista a breve</p></div><div class="mt-3 pt-2.5 bg-surface-container-high px-3 py-2 rounded-lg flex items-center justify-between"><div class="flex flex-col"><span class="font-label-technical text-label-technical text-on-surface-variant uppercase tracking-wider">Target Chilometrico</span><span class="font-headline-sm text-headline-sm text-secondary font-bold">80.000 km</span></div><button class="px-3 py-1.5 rounded-lg bg-surface-container text-tertiary font-label-technical text-label-technical uppercase tracking-wider font-bold flex items-center gap-1 hover:bg-surface-container-lowest transition-colors shadow-sm active:scale-95"><span class="material-symbols-outlined text-[16px]">check_circle</span><span>Completa</span></button></div></div><div class="w-full flex-shrink-0 snap-center bg-surface-container p-4 rounded-xl shadow-md flex flex-col justify-between min-h-[140px]"><div><div class="flex items-center justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-technical text-label-technical uppercase font-bold tracking-wider">OK · Verificato</span><div class="flex items-center gap-1 text-tertiary"><span class="material-symbols-outlined text-[16px]">check_circle</span><span class="font-label-technical text-label-technical uppercase">Regolare</span></div></div><h4 class="font-headline-sm text-headline-sm text-on-surface mb-1 leading-snug">Controllo Gomme</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Inversione ed equilibratura battistrada</p></div><div class="mt-3 pt-2.5 bg-surface-container-high px-3 py-2 rounded-lg flex items-center justify-between"><div class="flex flex-col"><span class="font-label-technical text-label-technical text-on-surface-variant uppercase tracking-wider">Ultimo Controllo</span><span class="font-headline-sm text-headline-sm text-on-surface font-semibold">2 mesi fa</span></div><button class="px-3 py-1.5 rounded-lg bg-surface-container text-tertiary font-label-technical text-label-technical uppercase tracking-wider font-bold flex items-center gap-1 hover:bg-surface-container-lowest transition-colors shadow-sm active:scale-95"><span class="material-symbols-outlined text-[16px]">done_all</span><span>Rinnova</span></button></div></div><div class="w-full flex-shrink-0 snap-center bg-surface-container p-4 rounded-xl shadow-md flex flex-col justify-between min-h-[140px]"><div><div class="flex items-center justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-tertiary-container/20 text-tertiary font-label-technical text-label-technical uppercase font-bold tracking-wider">Attiva</span><div class="flex items-center gap-1 text-tertiary"><span class="material-symbols-outlined text-[16px]">verified_user</span><span class="font-label-technical text-label-technical uppercase">Coperto</span></div></div><h4 class="font-headline-sm text-headline-sm text-on-surface mb-1 leading-snug">Polizza RCA</h4><p class="font-body-sm text-body-sm text-on-surface-variant">UnipolSai GuidareSicuri · Rinnovo annuale</p></div><div class="mt-3 pt-2.5 bg-surface-container-high px-3 py-2 rounded-lg flex items-center justify-between"><div class="flex flex-col"><span class="font-label-technical text-label-technical text-on-surface-variant uppercase tracking-wider">Data Scadenza</span><span class="font-headline-sm text-headline-sm text-on-surface font-bold">12/04/27</span></div><button class="px-3 py-1.5 rounded-lg bg-surface-container text-tertiary font-label-technical text-label-technical uppercase tracking-wider font-bold flex items-center gap-1 hover:bg-surface-container-lowest transition-colors shadow-sm active:scale-95"><span class="material-symbols-outlined text-[16px]">check_circle</span><span>Aggiorna</span></button></div></div></div><div class="flex items-center justify-center gap-1.5 mt-2.5"><span class="w-5 h-1.5 rounded-full bg-primary transition-all duration-200"></span><span class="w-1.5 h-1.5 rounded-full bg-surface-container-highest transition-all duration-200"></span><span class="w-1.5 h-1.5 rounded-full bg-surface-container-highest transition-all duration-200"></span></div></div></div></div>
+<!-- Garage Fleet Overview List -->
+<div class="px-margin mt-space-lg">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm uppercase tracking-wide text-on-surface">I Miei Veicoli</h3>
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-primary font-label-technical text-label-technical flex items-center justify-center font-bold">
+          3
+        </span>
+</div>
+<button class="font-label-technical text-label-technical uppercase tracking-widest text-primary flex items-center gap-1 hover:text-on-surface transition-colors">
+<span>Gestisci</span>
+<span class="material-symbols-outlined text-[14px]">tune</span>
+</button>
+</div>
+<!-- List Stack -->
+<div class="flex flex-col gap-2.5">
+<!-- Fleet Item 1: Active Primary (Alfa Giulia) -->
+<div class="p-3.5 rounded-xl bg-surface-container shadow-md flex items-center gap-3 relative overflow-hidden group">
+<div class="w-14 h-14 rounded-lg bg-surface-container-high overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Extreme close up macro shot of Alfa Romeo front grille triangular Scudetto badge with carbon fiber details and aggressive dark metallic finish in hypercar garage" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_K8wqMVPAuAkLRboON3MeXrNDuIoJjt7ppQ1C2kGRzbmm9M8AxVG2asCPiPXjrAo_-pD2no2RIanc9fWzeg4ifR10qS2JRpubEsBrtQ-n__HxOpKGT19Wm7SWc08c6z9y0tP92ll4MPPLUwU370VYr2kLqPMgUo4yCNhjATZ5HFhym0wpXFn9ITAK7apc67yEaGMHOtQHw1QfV9R_rNsVk46poNwhlilQ2RPzVC1l"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<h4 class="font-title-md text-title-md text-on-surface truncate">Alfa Romeo Giulia</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-technical text-label-technical uppercase font-bold flex-shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              Operativo
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+            Berlina 2.2 Turbo Diesel · 74.500 km · 2019
+          </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] flex-shrink-0">chevron_right</span>
+</div>
+<!-- Fleet Item 2: Fiat Panda 4x4 -->
+<div class="p-3.5 rounded-xl bg-surface-container shadow-md flex items-center gap-3 relative overflow-hidden group">
+<div class="w-14 h-14 rounded-lg bg-surface-container-high overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Rugged metallic olive green Fiat Panda 4x4 offroad edition parked on alpine gravel path, muscular body kit, dark moody automotive outdoor photography with high contrast cockpit styling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAceb-Wbw3Gwn-F7-NflzL5yyZVE6zBP--CfXweVQCmw-blsB1DPGeL1O9yZwDiDvG6KIpttUHSE9PJUAyB-8Z9Vxq1p73BB7B43bJ7LUpICRH1-MC1N3N3o-q3HrbKSS1hGCwtYCWLs_5dYvjtZvPKKC0E1s9VRaQn8VIaxQO3lrbSkvS-MNMWUhaBTP5oWbm_K32WqdCi2CbmbiPdOJhdxhXHpuxHFSr2KMTHRpV4"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<h4 class="font-title-md text-title-md text-on-surface truncate">Fiat Panda 4x4</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-technical text-label-technical uppercase font-bold flex-shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              Operativo
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+            Utilitaria 0.9 TwinAir Turbo · 112.300 km · 2016
+          </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] flex-shrink-0">chevron_right</span>
+</div>
+<!-- Fleet Item 3: Vespa 125 Primavera (In Pausa / Vintage) -->
+<div class="p-3.5 rounded-xl bg-surface-container shadow-md flex items-center gap-3 relative overflow-hidden group opacity-85">
+<div class="w-14 h-14 rounded-lg bg-surface-container-high overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Classic vintage Vespa 125 Primavera scooter polished cream enamel body in heritage Italian workshop with vintage chrome headlight and retro telemetry dashboard aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRorxf4NHcG_FxZvltEAHwgkqUSC32EeXRNSPRM49uzVrbTrkkNkVuJ1c1ouGxTS-X_UFFbkNAK7i39MsoDdVSv1hFOC96E5bqSXlp5tnSJqfhPiy912J25BmWpCmjtTDuSxhobKkAjKeSUzquXubyUBC7UbsKuhJdP8qT_D25ntRZoMEVZ4oJ8qIV53I4y7A1Gleevp7Sqs-g87BEQGVrVsCzTOcIhx0LDRUX2Zfw"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<h4 class="font-title-md text-title-md text-on-surface truncate">Vespa 125 Primavera</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-technical text-label-technical uppercase font-bold flex-shrink-0">
+              In pausa
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+            Scooter storico 2 tempi · 14.200 km · 1982
+          </p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] flex-shrink-0">chevron_right</span>
+</div>
+</div>
+<!-- Telemetry Diagnostic Signature Note -->
+</div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Swipeable Banner logic with touch and mouse drag support
+    const alertWrapper = document.getElementById('maintenance-alert-wrapper');
+    const alertCard = document.getElementById('maintenance-alert-card');
+    const closeBtn = document.getElementById('close-alert-btn');
+
+    if (alertCard && alertWrapper) {
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let isDragging = false;
+      let isHorizontalSwipe = null;
+      const DISMISS_THRESHOLD = 70;
+
+      function dismissBanner(direction = 1) {
+        // Slide out in given direction (1 = right, -1 = left)
+        const travel = direction * (window.innerWidth || 360);
+        alertCard.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s ease-out';
+        alertCard.style.transform = `translateX(${travel}px)`;
+        alertCard.style.opacity = '0';
+
+        setTimeout(() => {
+          alertWrapper.style.maxHeight = alertWrapper.scrollHeight + 'px';
+          // Force reflow
+          void alertWrapper.offsetHeight;
+          alertWrapper.style.transition = 'max-height 0.25s ease, margin 0.25s ease, opacity 0.2s ease';
+          alertWrapper.style.maxHeight = '0px';
+          alertWrapper.style.marginTop = '0px';
+          alertWrapper.style.opacity = '0';
+          setTimeout(() => {
+            alertWrapper.remove();
+          }, 260);
+        }, 150);
+      }
+
+      function resetPosition() {
+        alertCard.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.25s ease';
+        alertCard.style.transform = 'translateX(0px)';
+        alertCard.style.opacity = '1';
+      }
+
+      // Close button event
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismissBanner(1);
+        });
+      }
+
+      // Touch Events
+      alertCard.addEventListener('touchstart', (e) => {
+        if (e.target.closest('#close-alert-btn')) return;
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        currentX = 0;
+        isDragging = true;
+        isHorizontalSwipe = null;
+        alertCard.style.transition = 'none';
+      }, { passive: true });
+
+      alertCard.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const touch = e.touches[0];
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+
+        if (isHorizontalSwipe === null) {
+          if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
+            isHorizontalSwipe = Math.abs(deltaX) > Math.abs(deltaY);
+          }
+        }
+
+        if (isHorizontalSwipe) {
+          currentX = deltaX;
+          const progress = Math.min(Math.abs(deltaX) / (DISMISS_THRESHOLD * 2.2), 1);
+          const opacity = Math.max(1 - progress * 0.75, 0.15);
+          alertCard.style.transform = `translateX(${currentX}px)`;
+          alertCard.style.opacity = opacity.toString();
+        }
+      }, { passive: true });
+
+      alertCard.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (isHorizontalSwipe) {
+          if (Math.abs(currentX) >= DISMISS_THRESHOLD) {
+            dismissBanner(currentX > 0 ? 1 : -1);
+          } else {
+            resetPosition();
+          }
+        } else {
+          resetPosition();
+        }
+        isHorizontalSwipe = null;
+      });
+
+      alertCard.addEventListener('touchcancel', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        isHorizontalSwipe = null;
+        resetPosition();
+      });
+
+      // Mouse drag emulation for desktop
+      let isMouseDown = false;
+      alertCard.addEventListener('mousedown', (e) => {
+        if (e.target.closest('#close-alert-btn')) return;
+        isMouseDown = true;
+        startX = e.clientX;
+        currentX = 0;
+        alertCard.style.transition = 'none';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        currentX = e.clientX - startX;
+        const progress = Math.min(Math.abs(currentX) / (DISMISS_THRESHOLD * 2.2), 1);
+        const opacity = Math.max(1 - progress * 0.75, 0.15);
+        alertCard.style.transform = `translateX(${currentX}px)`;
+        alertCard.style.opacity = opacity.toString();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        if (Math.abs(currentX) >= DISMISS_THRESHOLD) {
+          dismissBanner(currentX > 0 ? 1 : -1);
+        } else {
+          resetPosition();
+        }
+      });
+    }
+
+    // Dynamic tap micro-interaction for maintenance reservation action
+    const bookBtn = document.querySelector('button[aria-label="Ignora per 7 giorni"]');
+    if (bookBtn) {
+      bookBtn.addEventListener('click', (e) => {
+        const card = e.currentTarget.closest('.bg-surface-container');
+        if (card) {
+          card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          card.style.opacity = '0.5';
+          card.style.transform = 'scale(0.98)';
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'scale(1)';
+          }, 400);
+        }
+      });
+    }
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-4px_16px_rgba(0,0,0,0.35)]" data-active-classes="text-primary font-bold"><div class="h-20 px-gutter flex items-center justify-around"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 transition-colors duration-150 text-primary font-bold" data-path="garage" href="#"><span class="material-symbols-outlined text-[24px]">directions_car</span><span class="font-label-md text-label-md uppercase tracking-wider">Garage</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="scadenze" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-md text-label-md uppercase tracking-wider">Scadenze</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="avvisi" href="#"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="font-label-md text-label-md uppercase tracking-wider">Avvisi</span></a></div></nav>
+</body></html>

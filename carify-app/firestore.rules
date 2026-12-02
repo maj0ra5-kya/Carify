@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Carify: ogni utente legge e scrive solo i propri dati (users/{uid} e le sue foto).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.data is string
+        && request.resource.data.rev is int;
+
+      match /photos/{photo} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 1000000;
+      }
+    }
+
+    // tutto il resto è chiuso
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "carify-push",
+  "private": true,
+  "type": "module",
+  "description": "Server di Carify su Vercel: notifiche push dei promemoria per la PWA",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "web-push": "^4.0.0"
+  }
+}

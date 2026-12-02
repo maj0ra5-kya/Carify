@@ -1,0 +1,27 @@
+# Dipendenze e file generati (si ricreano con npm install / i comandi di build)
+node_modules/
+carify-app/web-build/
+carify-app/dist/
+carify-app/.expo/
+carify-app/.firebase/
+carify-desktop/web/
+carify-desktop/release/
+
+# Segreti e configurazioni locali
+.env
+.env.*
+.vercel/
+*.pem
+*.p8
+*.p12
+*.key
+*-firebase-adminsdk*.json
+service-account*.json
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.*

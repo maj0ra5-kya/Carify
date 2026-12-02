@@ -1,0 +1,59 @@
+{
+  "name": "carify-desktop",
+  "productName": "Carify",
+  "version": "1.1.0",
+  "description": "Carify per PC: garage, spese e scadenze dei tuoi veicoli",
+  "main": "main.js",
+  "private": true,
+  "author": "Carify",
+  "scripts": {
+    "web": "node scripts/export-web.js",
+    "start": "electron .",
+    "dev": "npm run web && electron .",
+    "dist": "npm run web && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.carify.desktop",
+    "productName": "Carify",
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Carify",
+      "artifactName": "Carify-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Carify-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

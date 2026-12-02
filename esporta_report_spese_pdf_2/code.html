@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="it"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@100..1000&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#bd0345", "error": "#ffb4ab", "on-primary": "#670022", "outline": "#aa888c", "on-primary-fixed-variant": "#910033", "background": "#151313", "inverse-surface": "#e7e1e1", "surface-container-low": "#1d1b1b", "tertiary-fixed": "#5ef8f4", "on-secondary": "#502400", "on-error": "#690005", "tertiary-container": "#00a19e", "on-surface": "#e7e1e1", "on-background": "#e7e1e1", "error-container": "#93000a", "primary-fixed-dim": "#ffb2bb", "secondary": "#ffb785", "secondary-fixed-dim": "#ffb785", "surface-dim": "#151313", "on-error-container": "#ffdad6", "surface-container-lowest": "#0f0e0e", "on-primary-fixed": "#400012", "outline-variant": "#5b4043", "secondary-fixed": "#ffdcc6", "surface-variant": "#373434", "on-secondary-container": "#542600", "tertiary": "#35dcd8", "on-tertiary-fixed": "#00201f", "secondary-container": "#f17b00", "surface-container-highest": "#373434", "on-secondary-fixed-variant": "#723600", "on-tertiary-fixed-variant": "#00504e", "surface-bright": "#3b3838", "surface-tint": "#ffb2bb", "on-tertiary": "#003736", "primary": "#ffb2bb", "primary-fixed": "#ffd9dd", "inverse-on-surface": "#323030", "on-secondary-fixed": "#301400", "surface-container": "#211f1f", "tertiary-fixed-dim": "#35dcd8", "surface": "#151313", "on-surface-variant": "#e3bdc1", "primary-container": "#ff4f76", "surface-container-high": "#2c2929", "on-tertiary-container": "#00302e", "on-primary-container": "#5a001d" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter-sm": "0.75rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-md": "1rem", "margin-tablet": "2rem", "space-lg": "1.5rem", "space-xl": "2rem", "margin": "1rem", "gutter": "1rem" }, fontFamily: { "headline-sm": ["Roboto Flex"], "title-md": ["Roboto Flex"], "headline-md": ["Roboto Flex"], "body-md": ["Roboto Flex"], "label-lg": ["Roboto Flex"], "metric-md": ["Roboto Flex"], "body-lg": ["Roboto Flex"], "label-md": ["Roboto Flex"], "body-sm": ["Roboto Flex"], "headline-lg": ["Roboto Flex"], "display": ["Roboto Flex"], "label-technical": ["Roboto Flex"], "metric-xl": ["Roboto Flex"] }, fontSize: { "headline-sm": ["20px", { "lineHeight": "24px", "fontWeight": "600" }], "title-md": ["17px", { "lineHeight": "22px", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "28px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-lg": ["13px", { "lineHeight": "16px", "fontWeight": "600" }], "metric-md": ["28px", { "lineHeight": "32px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["11px", { "lineHeight": "14px", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "36px", "fontWeight": "700" }], "display": ["44px", { "lineHeight": "48px", "fontWeight": "700" }], "label-technical": ["10px", { "lineHeight": "12px", "fontWeight": "700" }], "metric-xl": ["40px", { "lineHeight": "44px", "fontWeight": "700" }] } } } };</script><style>@layer base { html, body { width: 100vw; margin: 0; padding: 0; min-height: 100%; background-color: #151313; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>body { min-height: max(884px, 100dvh); }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Carify Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDHXa38pFhy28GwuValoKs28NzxWoOlf-qFSwnsQX_i4AihZPUzZUNZocXglWUs1KNjcS-NLzxXLOxksOsFVO9BUgOrNLGuQeI8UYiplpVZaGD6ytA5d4VHr2QgjWRz_wuPXj_oqn-aWq-2676mR8BSEusZrAKnTw1CAsIrlxFD0Ta8lAtIdlrW2mk7s0bIUTtebRAdJ3_90ZK1MeKjGFKepJ8cX_LUmzgiA4oNSrwHJQ"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Carify</span><span class="font-label-technical text-label-technical uppercase tracking-widest text-primary">Garage</span></div></div><div class="flex items-center gap-space-sm"><div class="hidden xs:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-high"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span><span class="font-label-technical text-label-technical text-tertiary uppercase">OBD-II OK</span></div><a aria-label="Profilo di Marco" class="flex items-center justify-center p-0.5 rounded-full ring-2 ring-outline-variant hover:ring-primary transition-all duration-200 focus:outline-none" data-path="profilo" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEPnlJSKTaKv6_F5pkTn-fsL36gczZu8avQvw53LgZfERZ_lr3B8JCXi4sB96-ZjHSVMpqj8ysK65dk9NhZCL1UXRw6BfxuQq1mymHSA808Zi1QL4IXLiQf5xkjeAAOugZp8zLeCdJ_FnmyFxSJRB8tjwUQwzCsOKHk1HdD2Ht68SNqC8dUliSpwM4Y-tIKVlAcXZiU1AjnVgSKAaWbqFwwrBLQwYxvh6DT7nzL-kq"/></a></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface"><div class="flex flex-col w-full px-margin pb-space-xl gap-space-lg text-on-surface">
+<!-- Sub-Header & Context Breadcrumb -->
+<section class="flex flex-col gap-space-xs pt-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<span class="font-label-technical text-label-technical uppercase tracking-widest text-primary">Carify Telemetry Docs</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-high">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span class="font-label-technical text-label-technical text-tertiary uppercase">SHA-256 Valid</span>
+</div>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Esporta Report Spese</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Genera il dossier fiscale e cronologico certificato Carify pronto per la contabilità.</p>
+</section>
+<!-- Dossier Realtime Preview Card -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant">Anteprima Documento (PDF/A)</span>
+<span class="font-label-md text-label-md text-primary">Stima: 8 pagine</span>
+</div>
+<div class="relative overflow-hidden rounded-xl bg-surface-container-low shadow-xl p-space-md flex flex-col gap-space-md cursor-pointer ring-1 ring-outline-variant/40 hover:ring-primary/60 active:scale-[0.99] transition-all" id="preview-dossier-card" role="button" tabindex="0">
+<!-- Glow ambient background decoration -->
+<div class="absolute -right-16 -top-16 w-44 h-44 rounded-full bg-primary-container/15 blur-3xl pointer-events-none"></div>
+<div class="flex items-start justify-between gap-space-sm relative z-10">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-14 rounded-lg bg-surface-container-high flex flex-col items-center justify-center text-primary shadow-md relative overflow-hidden">
+<span class="material-symbols-outlined text-[24px]">description</span>
+<span class="font-label-technical text-[9px] uppercase tracking-tighter text-on-surface-variant">PDF/A</span>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-primary-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface leading-tight">CARIFY EXPENSE DOSSIER</span>
+<span class="font-label-technical text-label-technical text-tertiary">BOLLO, TAGLIANDI &amp; TELEMETRIA</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-0.5">Hash: 8f92·c40b·19e2</span>
+</div>
+</div>
+<div class="text-right flex flex-col">
+<span class="font-label-technical text-label-technical uppercase text-on-surface-variant">Totale Rendicontato</span>
+<span class="font-metric-md text-metric-md text-primary leading-none mt-1">3.325<span class="text-title-md">,00 €</span></span>
+</div>
+</div>
+<!-- Micro visual sheet preview mockup -->
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-sm flex flex-col gap-2 relative z-10 shadow-inner">
+<div class="flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-[14px]">verified</span>
+<span class="font-label-technical text-label-technical text-tertiary uppercase">Certificato OBD-II Conforme</span>
+</div>
+<span class="font-label-technical text-label-technical text-on-surface-variant">01 GEN 2026 — 31 DIC 2026</span>
+</div>
+<!-- Micro data visualization rows mimicking page 1 header -->
+<div class="grid grid-cols-3 gap-space-xs pt-1">
+<div class="bg-surface-container rounded p-1.5 flex flex-col">
+<span class="font-label-technical text-[9px] text-on-surface-variant">INTERVENTI</span>
+<span class="font-label-lg text-label-lg text-on-surface">36 Eventi</span>
+</div>
+<div class="bg-surface-container rounded p-1.5 flex flex-col">
+<span class="font-label-technical text-[9px] text-on-surface-variant">KM RILEVATI</span>
+<span class="font-label-lg text-label-lg text-on-surface">18.420 km</span>
+</div>
+<div class="bg-surface-container rounded p-1.5 flex flex-col">
+<span class="font-label-technical text-[9px] text-on-surface-variant">ALLEGATI OCR</span>
+<span class="font-label-lg text-label-lg text-tertiary">38 File HD</span>
+</div>
+</div>
+</div>
+<!-- Interactive Fullscreen Trigger Bar -->
+<div class="flex items-center justify-between pt-0.5 relative z-10">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">fullscreen</span>
+<span>Sfoglia 8 pagine</span>
+</span>
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase flex items-center gap-0.5">
+<span>Anteprima A4</span>
+<span class="material-symbols-outlined text-[15px]">chevron_right</span>
+</span>
+</div>
+</div>
+</section>
+<!-- Vehicle Selector Section -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant">Seleziona Veicolo</label>
+<span class="font-label-md text-label-md text-on-surface-variant">3 Disponibili</span>
+</div>
+<!-- Horizontal scrollable filter pill bar -->
+<div class="flex gap-space-xs overflow-x-auto pb-1 -mx-margin px-margin scrollbar-none" id="vehicle-selector">
+<button class="vehicle-pill whitespace-nowrap px-space-md py-2 rounded-full font-label-md text-label-md transition-all duration-200 bg-surface-container-high text-on-surface shadow-sm active:scale-95 flex items-center gap-1.5" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[16px]">garage</span>
+        Tutti i veicoli (3)
+      </button>
+<button class="vehicle-pill whitespace-nowrap px-space-md py-2 rounded-full font-label-md text-label-md transition-all duration-200 bg-primary-container text-on-primary shadow-[0_0_12px_rgba(255,79,118,0.35)] active:scale-95 flex items-center gap-1.5" data-selected="true" type="button">
+<span class="material-symbols-outlined text-[16px]">directions_car</span>
+        Alfa Romeo Giulia (Principale)
+      </button>
+<button class="vehicle-pill whitespace-nowrap px-space-md py-2 rounded-full font-label-md text-label-md transition-all duration-200 bg-surface-container-high text-on-surface-variant active:scale-95 flex items-center gap-1.5" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[16px]">minor_crash</span>
+        Fiat Panda 4x4
+      </button>
+<button class="vehicle-pill whitespace-nowrap px-space-md py-2 rounded-full font-label-md text-label-md transition-all duration-200 bg-surface-container-high text-on-surface-variant active:scale-95 flex items-center gap-1.5" data-selected="false" type="button">
+<span class="material-symbols-outlined text-[16px]">two_wheeler</span>
+        Vespa 125
+      </button>
+</div>
+</section>
+<!-- Period & Date Range Selection -->
+<section class="flex flex-col gap-space-sm">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant">Intervallo Temporale</label>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="period-chip px-space-sm py-2.5 rounded-lg font-label-md text-label-md transition-all duration-150 flex items-center justify-between bg-primary-container text-on-primary shadow-[0_0_12px_rgba(255,79,118,0.25)]" data-active="true" type="button">
+<span>Anno 2026</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="period-chip px-space-sm py-2.5 rounded-lg font-label-md text-label-md transition-all duration-150 flex items-center justify-between bg-surface-container text-on-surface hover:bg-surface-container-high" data-active="false" type="button">
+<span>Ultimi 12 Mesi</span>
+<span class="material-symbols-outlined text-[16px] opacity-0">check</span>
+</button>
+<button class="period-chip px-space-sm py-2.5 rounded-lg font-label-md text-label-md transition-all duration-150 flex items-center justify-between bg-surface-container text-on-surface hover:bg-surface-container-high" data-active="false" type="button">
+<span>Ultimo Trimestre</span>
+<span class="material-symbols-outlined text-[16px] opacity-0">check</span>
+</button>
+<button class="period-chip px-space-sm py-2.5 rounded-lg font-label-md text-label-md transition-all duration-150 flex items-center justify-between bg-surface-container text-on-surface hover:bg-surface-container-high" data-active="false" type="button">
+<span>Personalizzato</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
+</button>
+</div>
+<!-- Active date range pill -->
+<div class="flex items-center justify-between px-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface-variant">
+<div class="flex items-center gap-space-xs text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">date_range</span>
+<span>01 Gennaio 2026</span>
+<span class="text-on-surface-variant">→</span>
+<span>31 Dicembre 2026</span>
+</div>
+<span class="font-label-technical text-label-technical text-tertiary uppercase">365 Giorni</span>
+</div>
+</section>
+<!-- Categories & Items Checklist -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant">Voci e Categorie da Includere</label>
+<button class="font-label-technical text-label-technical uppercase tracking-wider text-primary hover:underline" id="toggle-all-btn" type="button">Deseleziona Tutto</button>
+</div>
+<div class="flex flex-col gap-space-xs" id="categories-container">
+<!-- Item 1: Tagliandi -->
+<label class="category-toggle flex items-center justify-between p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer select-none">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">build</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-bold truncate">Tagliandi &amp; Manutenzione</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 interventi registrati in officina</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="font-label-lg text-label-lg text-on-surface">560,00 €</span>
+<input checked="" class="w-5 h-5 rounded accent-primary-container bg-surface-container-lowest cursor-pointer" type="checkbox"/>
+</div>
+</label>
+<!-- Item 2: Carburante -->
+<label class="category-toggle flex items-center justify-between p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer select-none">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_gas_station</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-bold truncate">Carburante &amp; Rifornimenti</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">32 pieni con litri e stazioni</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="font-label-lg text-label-lg text-on-surface">1.840,00 €</span>
+<input checked="" class="w-5 h-5 rounded accent-primary-container bg-surface-container-lowest cursor-pointer" type="checkbox"/>
+</div>
+</label>
+<!-- Item 3: Assicurazione & Bollo -->
+<label class="category-toggle flex items-center justify-between p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer select-none">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">policy</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-bold truncate">Assicurazione &amp; Tasse</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Bollo auto ACI + RC Auto e Kasko</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="font-label-lg text-label-lg text-on-surface">925,00 €</span>
+<input checked="" class="w-5 h-5 rounded accent-primary-container bg-surface-container-lowest cursor-pointer" type="checkbox"/>
+</div>
+</label>
+<!-- Item 4: Scansioni OCR -->
+<label class="category-toggle flex items-center justify-between p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer select-none">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">document_scanner</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-bold truncate">Ricevute &amp; Fatture OCR</span>
+<span class="font-body-sm text-body-sm text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">high_quality</span>
+              Scansioni ad alta risoluzione (300 DPI)
+            </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="font-label-technical text-label-technical uppercase text-on-surface-variant">38 File</span>
+<input checked="" class="w-5 h-5 rounded accent-primary-container bg-surface-container-lowest cursor-pointer" type="checkbox"/>
+</div>
+</label>
+<!-- Item 5: Telemetria OBD -->
+<label class="category-toggle flex items-center justify-between p-space-md rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer select-none">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-bold truncate">Telemetria &amp; Chilometraggio</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Log chilometrico certificato centralina</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="font-label-technical text-label-technical text-tertiary uppercase">OBD-II OK</span>
+<input checked="" class="w-5 h-5 rounded accent-primary-container bg-surface-container-lowest cursor-pointer" type="checkbox"/>
+</div>
+</label>
+</div>
+</section>
+<!-- Legal & Formatting Options -->
+<section class="flex flex-col gap-space-xs">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant">Opzioni Formato e Fiscale</label>
+<div class="flex flex-col gap-space-xs bg-surface-container-low rounded-xl p-space-sm">
+<!-- Tax Switch -->
+<div class="flex items-center justify-between p-2">
+<div class="flex flex-col pr-space-sm">
+<span class="font-body-md text-body-md text-on-surface font-semibold">Intestazione per Detrazione Fiscale</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Applica C.F. / P.IVA e dati anagrafici intestatario</span>
+</div>
+<button aria-checked="true" class="switch-toggle relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full bg-primary-container transition-colors duration-200" role="switch" type="button">
+<span class="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-on-primary shadow transition duration-200 m-0.5"></span>
+</button>
+</div>
+<!-- Password Encryption Switch -->
+<div class="flex items-center justify-between p-2">
+<div class="flex flex-col pr-space-sm">
+<span class="font-body-md text-body-md text-on-surface font-semibold">Crittografia PDF con Password</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Protegge il dossier con cifratura AES a 256 bit</span>
+</div>
+<button aria-checked="false" class="switch-toggle relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full bg-surface-container-highest transition-colors duration-200" role="switch" type="button">
+<span class="translate-x-0 inline-block h-5 w-5 transform rounded-full bg-on-surface-variant shadow transition duration-200 m-0.5"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- Action CTAs -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<!-- Primary Export Action -->
+<button class="w-full h-12 rounded-lg bg-primary-container text-on-primary font-headline-sm text-title-md flex items-center justify-center gap-space-xs shadow-[0_0_16px_rgba(255,79,118,0.4)] active:scale-[0.98] transition-transform" id="btn-export-pdf" type="button">
+<span class="material-symbols-outlined text-[22px]">file_download</span>
+<span>Genera ed Esporta PDF</span>
+</button>
+<!-- Secondary Share Action -->
+<button class="w-full h-12 rounded-lg bg-surface-container text-on-surface font-body-lg text-body-lg flex items-center justify-center gap-space-xs hover:bg-surface-container-high active:scale-[0.98] transition-colors shadow-sm" id="btn-share-accountant" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">forward_to_inbox</span>
+<span>Invia al Commercialista / Condividi</span>
+</button>
+<!-- Legal Compliance Footnote -->
+<div class="flex items-center justify-center gap-1.5 pt-1 text-center">
+<span class="material-symbols-outlined text-on-surface-variant text-[15px]">verified_user</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        File PDF/A conforme alle norme vigenti di conservazione digitale.
+      </p>
+</div>
+</section>
+<!-- Toast Notification Modal (Hidden by default) -->
+<div class="fixed bottom-24 left-4 right-4 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 ease-out" id="export-toast">
+<div class="p-space-md rounded-xl bg-surface-container-high text-on-surface shadow-2xl flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">done_all</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface">Dossier PDF Creato con successo!</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Pronto per il download (8.4 MB)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Full-Screen PDF/A Modal Viewer (Hidden by default) -->
+<div aria-modal="true" class="fixed inset-0 z-[100] hidden flex-col bg-[#0f0e0e] text-on-surface pt-safe pb-safe" id="pdf-viewer-modal" role="dialog">
+<!-- Compact Onyx Corsa Header -->
+<div class="h-14 px-margin flex items-center justify-between bg-[#151313] border-b border-outline-variant/40 flex-shrink-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px] flex-shrink-0">picture_as_pdf</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Anteprima PDF/A — Carify Dossier</span>
+<span class="font-label-technical text-label-technical text-tertiary uppercase" id="pdf-page-indicator">Pagina 1 di 8</span>
+</div>
+</div>
+<button aria-label="Chiudi anteprima" class="w-9 h-9 rounded-full bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-on-surface active:scale-95 transition-transform" id="btn-close-pdf-modal" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- A4 Document Viewport with Swipe Support -->
+<div class="flex-1 overflow-y-auto px-3 py-4 flex flex-col items-center justify-start relative select-none" id="pdf-swipe-area">
+<div class="w-full max-w-[420px] bg-[#fafafa] text-[#181616] rounded-md shadow-[0_12px_40px_rgba(0,0,0,0.65)] p-5 flex flex-col gap-3.5 min-h-[540px] transition-opacity duration-200" id="pdf-a4-sheet">
+<!-- Dynamic A4 Page Content Rendered via JS -->
+</div>
+</div>
+<!-- Navigation Controls & Bottom Bar -->
+<div class="bg-[#151313] border-t border-outline-variant/40 px-margin py-3 flex flex-col gap-2.5 flex-shrink-0">
+<!-- Page Pills (1-8) + Prev/Next -->
+<div class="flex items-center justify-between gap-2">
+<button aria-label="Pagina precedente" class="w-9 h-9 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center disabled:opacity-35 active:scale-95 transition-all flex-shrink-0" id="btn-pdf-prev" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5" id="pdf-page-pills">
+<!-- Pills 1-8 generated by JS -->
+</div>
+<button aria-label="Pagina successiva" class="w-9 h-9 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center disabled:opacity-35 active:scale-95 transition-all flex-shrink-0" id="btn-pdf-next" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<!-- Quick Export PDF CTA -->
+<button class="w-full h-11 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-1.5 shadow-[0_0_14px_rgba(255,79,118,0.35)] active:scale-[0.98] transition-transform" id="btn-modal-export-pdf" type="button">
+<span class="material-symbols-outlined text-[19px]">file_download</span>
+<span>Esporta PDF</span>
+</button>
+</div>
+</div>
+<script>
+  (function() {
+    // Interactive Vehicle Pills
+    const vehiclePills = document.querySelectorAll('.vehicle-pill');
+    vehiclePills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        vehiclePills.forEach(p => {
+          p.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-[0_0_12px_rgba(255,79,118,0.35)]');
+          p.classList.add('bg-surface-container-high', 'text-on-surface-variant');
+        });
+        pill.classList.remove('bg-surface-container-high', 'text-on-surface-variant');
+        pill.classList.add('bg-primary-container', 'text-on-primary', 'shadow-[0_0_12px_rgba(255,79,118,0.35)]');
+      });
+    });
+
+    // Period Quick Select Chips
+    const periodChips = document.querySelectorAll('.period-chip');
+    periodChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        periodChips.forEach(c => {
+          c.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-[0_0_12px_rgba(255,79,118,0.25)]');
+          c.classList.add('bg-surface-container', 'text-on-surface');
+          const checkIcon = c.querySelector('.material-symbols-outlined');
+          if (checkIcon && checkIcon.textContent.trim() === 'check') {
+            checkIcon.classList.add('opacity-0');
+          }
+        });
+        chip.classList.remove('bg-surface-container', 'text-on-surface');
+        chip.classList.add('bg-primary-container', 'text-on-primary', 'shadow-[0_0_12px_rgba(255,79,118,0.25)]');
+        const checkIcon = chip.querySelector('.material-symbols-outlined');
+        if (checkIcon && checkIcon.textContent.trim() === 'check') {
+          checkIcon.classList.remove('opacity-0');
+        }
+      });
+    });
+
+    // Toggle All Categories
+    const toggleAllBtn = document.getElementById('toggle-all-btn');
+    const categoryCheckboxes = document.querySelectorAll('#categories-container input[type="checkbox"]');
+    let allChecked = true;
+
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', () => {
+        allChecked = !allChecked;
+        categoryCheckboxes.forEach(cb => cb.checked = allChecked);
+        toggleAllBtn.textContent = allChecked ? 'Deseleziona Tutto' : 'Seleziona Tutto';
+      });
+    }
+
+    // Interactive Switch Toggles
+    const switches = document.querySelectorAll('.switch-toggle');
+    switches.forEach(sw => {
+      sw.addEventListener('click', () => {
+        const isChecked = sw.getAttribute('aria-checked') === 'true';
+        sw.setAttribute('aria-checked', !isChecked);
+        const knob = sw.querySelector('span');
+        if (isChecked) {
+          sw.classList.remove('bg-primary-container');
+          sw.classList.add('bg-surface-container-highest');
+          knob.classList.remove('translate-x-5', 'bg-on-primary');
+          knob.classList.add('translate-x-0', 'bg-on-surface-variant');
+        } else {
+          sw.classList.remove('bg-surface-container-highest');
+          sw.classList.add('bg-primary-container');
+          knob.classList.remove('translate-x-0', 'bg-on-surface-variant');
+          knob.classList.add('translate-x-5', 'bg-on-primary');
+        }
+      });
+    });
+
+    // Export Trigger Toast
+    const exportBtn = document.getElementById('btn-export-pdf');
+    const toast = document.getElementById('export-toast');
+
+    function triggerExportToast() {
+      if (!exportBtn || !toast) return;
+      const originalText = exportBtn.innerHTML;
+      exportBtn.innerHTML = `
+        <span class="inline-block w-5 h-5 rounded-full border-2 border-on-primary border-t-transparent animate-spin"></span>
+        <span>Compilazione Dossier...</span>
+      `;
+      exportBtn.disabled = true;
+
+      setTimeout(() => {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+        
+        // Show toast
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3500);
+      }, 1200);
+    }
+
+    if (exportBtn && toast) {
+      exportBtn.addEventListener('click', triggerExportToast);
+    }
+
+    // Full-Screen PDF/A Modal Viewer Logic
+    const previewCard = document.getElementById('preview-dossier-card');
+    const pdfModal = document.getElementById('pdf-viewer-modal');
+    const closeModalBtn = document.getElementById('btn-close-pdf-modal');
+    const a4Sheet = document.getElementById('pdf-a4-sheet');
+    const pageIndicator = document.getElementById('pdf-page-indicator');
+    const pillsContainer = document.getElementById('pdf-page-pills');
+    const prevBtn = document.getElementById('btn-pdf-prev');
+    const nextBtn = document.getElementById('btn-pdf-next');
+    const modalExportBtn = document.getElementById('btn-modal-export-pdf');
+    const swipeArea = document.getElementById('pdf-swipe-area');
+
+    let currentPage = 1;
+    const totalPages = 8;
+
+    const a4Header = (subtitle) => `
+      <div class="flex items-start justify-between border-b-2 border-[#181616] pb-2.5">
+        <div>
+          <div class="text-[11px] font-bold tracking-widest uppercase text-[#bd0345]">CARIFY TELEMETRY DOCS • PDF/A</div>
+          <div class="text-[15px] font-bold tracking-tight text-[#181616] leading-tight mt-0.5">DOSSIER FISCALE & MANUTENZIONE</div>
+          <div class="text-[10px] text-[#5c5656] mt-0.5">${subtitle}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[9px] font-bold uppercase text-[#5c5656]">ALFA ROMEO GIULIA</div>
+          <div class="text-[10px] font-mono font-semibold text-[#181616]">Targa: GD 482 KL</div>
+          <div class="text-[9px] text-[#007a78] font-semibold">SHA-256: 8f92·c40b</div>
+        </div>
+      </div>
+    `;
+
+    const a4Footer = (pageNum) => `
+      <div class="mt-auto pt-3 border-t border-[#e0dada] flex items-center justify-between text-[9px] text-[#6b6565]">
+        <span>Intestatario: Marco Rossi • C.F. RSSMRC85M14F205X</span>
+        <span class="font-semibold text-[#181616]">Pag. ${pageNum} / 8</span>
+      </div>
+    `;
+
+    const pdfPages = {
+      1: `
+        ${a4Header('Frontespizio e Riepilogo Generale (01/01/2026 — 31/12/2026)')}
+        <div class="bg-[#f2efef] rounded p-3 flex items-center justify-between border border-[#e0dada]">
+          <div>
+            <div class="text-[9px] uppercase font-bold text-[#5c5656]">Totale Rendicontato 2026</div>
+            <div class="text-[24px] font-bold text-[#bd0345] leading-tight">3.325,00 €</div>
+          </div>
+          <div class="text-right text-[10px] text-[#3a3636]">
+            <div><strong>36</strong> Eventi Registrati</div>
+            <div><strong>18.420 km</strong> Certificati OBD-II</div>
+            <div><strong>38 File</strong> Allegati OCR 300 DPI</div>
+          </div>
+        </div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#181616] mt-1">Ripartizione Voci di Spesa</div>
+        <table class="w-full text-[11px] border-collapse">
+          <thead>
+            <tr class="border-b border-[#ccc5c5] text-left text-[#5c5656] text-[9px] uppercase">
+              <th class="py-1.5">Categoria</th>
+              <th class="py-1.5 text-center">Eventi</th>
+              <th class="py-1.5 text-right">Importo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ece8e8]">
+            <tr><td class="py-2 font-medium">Tagliandi & Manutenzione</td><td class="py-2 text-center">4</td><td class="py-2 text-right font-semibold">560,00 €</td></tr>
+            <tr><td class="py-2 font-medium">Carburante & Rifornimenti</td><td class="py-2 text-center">32</td><td class="py-2 text-right font-semibold">1.840,00 €</td></tr>
+            <tr><td class="py-2 font-medium">Assicurazione RC + Kasko & Bollo</td><td class="py-2 text-center">2</td><td class="py-2 text-right font-semibold">925,00 €</td></tr>
+          </tbody>
+          <tfoot>
+            <tr class="border-t-2 border-[#181616] font-bold text-[12px]">
+              <td class="py-2">TOTALE GENERALE</td>
+              <td class="py-2 text-center">38</td>
+              <td class="py-2 text-right text-[#bd0345]">3.325,00 €</td>
+            </tr>
+          </tfoot>
+        </table>
+        ${a4Footer(1)}
+      `,
+      2: `
+        ${a4Header('Dettaglio Tagliandi & Manutenzione Officina')}
+        <table class="w-full text-[10px] border-collapse">
+          <thead>
+            <tr class="border-b border-[#181616] text-left text-[#5c5656] text-[9px] uppercase">
+              <th class="py-1.5">Data</th>
+              <th class="py-1.5">Descrizione Intervento</th>
+              <th class="py-1.5 text-right">Km</th>
+              <th class="py-1.5 text-right">Importo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ece8e8]">
+            <tr><td class="py-2">14/02/2026</td><td class="py-2">Tagliando 60.000 km + Olio Selenia</td><td class="py-2 text-right">60.120</td><td class="py-2 text-right font-semibold">245,00 €</td></tr>
+            <tr><td class="py-2">19/05/2026</td><td class="py-2">Sostituzione Pastiglie Freni Ant.</td><td class="py-2 text-right">64.890</td><td class="py-2 text-right font-semibold">165,00 €</td></tr>
+            <tr><td class="py-2">08/09/2026</td><td class="py-2">Inversione & Equilibratura Pneumatici</td><td class="py-2 text-right">70.210</td><td class="py-2 text-right font-semibold">60,00 €</td></tr>
+            <tr><td class="py-2">22/11/2026</td><td class="py-2">Check-up Invernale + Batteria AGM</td><td class="py-2 text-right">75.400</td><td class="py-2 text-right font-semibold">90,00 €</td></tr>
+          </tbody>
+        </table>
+        <div class="bg-[#f2efef] rounded p-2.5 text-[10px] text-[#3a3636] mt-2">
+          <strong>Nota Officina:</strong> Tutti gli interventi sono accompagnati da fattura elettronica verificata e timbro digitale Carify.
+        </div>
+        ${a4Footer(2)}
+      `,
+      3: `
+        ${a4Header('Registro Carburante & Rifornimenti (Parte 1/3)')}
+        <table class="w-full text-[10px] border-collapse">
+          <thead>
+            <tr class="border-b border-[#181616] text-left text-[#5c5656] text-[9px] uppercase">
+              <th class="py-1.5">Data</th>
+              <th class="py-1.5">Stazione / Località</th>
+              <th class="py-1.5 text-right">Litri</th>
+              <th class="py-1.5 text-right">Importo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ece8e8]">
+            <tr><td class="py-1.5">05/01/2026</td><td class="py-1.5">Eni Station • Milano Certosa</td><td class="py-1.5 text-right">38,4 L</td><td class="py-1.5 text-right font-semibold">68,50 €</td></tr>
+            <tr><td class="py-1.5">18/01/2026</td><td class="py-1.5">Q8 Easy • Rho Fiera</td><td class="py-1.5 text-right">41,0 L</td><td class="py-1.5 text-right font-semibold">72,10 €</td></tr>
+            <tr><td class="py-1.5">02/02/2026</td><td class="py-1.5">IP Matic • Monza Viale</td><td class="py-1.5 text-right">35,2 L</td><td class="py-1.5 text-right font-semibold">61,80 €</td></tr>
+            <tr><td class="py-1.5">15/02/2026</td><td class="py-1.5">Esso • A4 Brianza Nord</td><td class="py-1.5 text-right">44,5 L</td><td class="py-1.5 text-right font-semibold">79,20 €</td></tr>
+            <tr><td class="py-1.5">01/03/2026</td><td class="py-1.5">Tamoil • Milano Lorenteggio</td><td class="py-1.5 text-right">39,0 L</td><td class="py-1.5 text-right font-semibold">69,40 €</td></tr>
+            <tr><td class="py-1.5">16/03/2026</td><td class="py-1.5">Eni Station • Como Sud</td><td class="py-1.5 text-right">36,8 L</td><td class="py-1.5 text-right font-semibold">64,90 €</td></tr>
+          </tbody>
+        </table>
+        ${a4Footer(3)}
+      `,
+      4: `
+        ${a4Header('Registro Carburante & Rifornimenti (Parte 2/3)')}
+        <table class="w-full text-[10px] border-collapse">
+          <thead>
+            <tr class="border-b border-[#181616] text-left text-[#5c5656] text-[9px] uppercase">
+              <th class="py-1.5">Data</th>
+              <th class="py-1.5">Stazione / Località</th>
+              <th class="py-1.5 text-right">Litri</th>
+              <th class="py-1.5 text-right">Importo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ece8e8]">
+            <tr><td class="py-1.5">04/04/2026</td><td class="py-1.5">Q8 • Bergamo Ovest</td><td class="py-1.5 text-right">40,2 L</td><td class="py-1.5 text-right font-semibold">71,50 €</td></tr>
+            <tr><td class="py-1.5">20/04/2026</td><td class="py-1.5">Eni • Milano Tangenziale</td><td class="py-1.5 text-right">37,5 L</td><td class="py-1.5 text-right font-semibold">66,20 €</td></tr>
+            <tr><td class="py-1.5">08/05/2026</td><td class="py-1.5">IP • Brescia Centro</td><td class="py-1.5 text-right">42,1 L</td><td class="py-1.5 text-right font-semibold">74,80 €</td></tr>
+            <tr><td class="py-1.5">25/05/2026</td><td class="py-1.5">Esso • A1 Melegnano</td><td class="py-1.5 text-right">39,8 L</td><td class="py-1.5 text-right font-semibold">70,10 €</td></tr>
+            <tr><td class="py-1.5">12/06/2026</td><td class="py-1.5">Tamoil • Pavia Nord</td><td class="py-1.5 text-right">36,0 L</td><td class="py-1.5 text-right font-semibold">63,90 €</td></tr>
+            <tr><td class="py-1.5">28/06/2026</td><td class="py-1.5">Eni • Genova Ovest</td><td class="py-1.5 text-right">43,4 L</td><td class="py-1.5 text-right font-semibold">77,30 €</td></tr>
+          </tbody>
+        </table>
+        ${a4Footer(4)}
+      `,
+      5: `
+        ${a4Header('Registro Carburante & Rifornimenti (Parte 3/3)')}
+        <table class="w-full text-[10px] border-collapse">
+          <thead>
+            <tr class="border-b border-[#181616] text-left text-[#5c5656] text-[9px] uppercase">
+              <th class="py-1.5">Data</th>
+              <th class="py-1.5">Stazione / Località</th>
+              <th class="py-1.5 text-right">Litri</th>
+              <th class="py-1.5 text-right">Importo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ece8e8]">
+            <tr><td class="py-1.5">14/08/2026</td><td class="py-1.5">Q8 • Firenze Scandicci</td><td class="py-1.5 text-right">45,0 L</td><td class="py-1.5 text-right font-semibold">80,10 €</td></tr>
+            <tr><td class="py-1.5">05/09/2026</td><td class="py-1.5">Eni • Bologna Casalecchio</td><td class="py-1.5 text-right">38,9 L</td><td class="py-1.5 text-right font-semibold">69,00 €</td></tr>
+            <tr><td class="py-1.5">22/10/2026</td><td class="py-1.5">IP • Milano Viale Certosa</td><td class="py-1.5 text-right">40,5 L</td><td class="py-1.5 text-right font-semibold">71,90 €</td></tr>
+            <tr><td class="py-1.5">19/11/2026</td><td class="py-1.5">Esso • Torino Sud</td><td class="py-1.5 text-right">41,2 L</td><td class="py-1.5 text-right font-semibold">73,40 €</td></tr>
+            <tr><td class="py-1.5">18/12/2026</td><td class="py-1.5">Eni • Milano San Siro</td><td class="py-1.5 text-right">39,6 L</td><td class="py-1.5 text-right font-semibold">70,50 €</td></tr>
+          </tbody>
+        </table>
+        <div class="bg-[#f2efef] rounded p-2 text-[10px] flex justify-between font-semibold mt-1">
+          <span>Totale Carburante (32 Pieni)</span>
+          <span class="text-[#bd0345]">1.840,00 €</span>
+        </div>
+        ${a4Footer(5)}
+      `,
+      6: `
+        ${a4Header('Assicurazione RC Auto, Kasko & Tasse (Bollo ACI)')}
+        <div class="flex flex-col gap-3 mt-1">
+          <div class="border border-[#d8d2d2] rounded p-3">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold">Polizza RC Auto + Kasko Collisione</span>
+              <span class="text-[12px] font-bold text-[#bd0345]">640,00 €</span>
+            </div>
+            <div class="text-[10px] text-[#5c5656] mt-1">Compagnia: UnipolSai • Scadenza: 31/12/2026 • Pagamento: Annuale</div>
+          </div>
+          <div class="border border-[#d8d2d2] rounded p-3">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold">Tassa Automobilistica Regionale (Bollo ACI)</span>
+              <span class="text-[12px] font-bold text-[#bd0345]">285,00 €</span>
+            </div>
+            <div class="text-[10px] text-[#5c5656] mt-1">Regione Lombardia • PagoPA ID: 9920184722 • Pagato il 28/01/2026</div>
+          </div>
+        </div>
+        ${a4Footer(6)}
+      `,
+      7: `
+        ${a4Header('Telemetria OBD-II & Log Chilometrico Certificato')}
+        <div class="grid grid-cols-2 gap-2.5 mt-1">
+          <div class="bg-[#f2efef] p-2.5 rounded border border-[#e0dada]">
+            <div class="text-[9px] uppercase text-[#5c5656] font-bold">Km Iniziali (01/01/2026)</div>
+            <div class="text-[16px] font-bold text-[#181616]">58.140 km</div>
+          </div>
+          <div class="bg-[#f2efef] p-2.5 rounded border border-[#e0dada]">
+            <div class="text-[9px] uppercase text-[#5c5656] font-bold">Km Finali (31/12/2026)</div>
+            <div class="text-[16px] font-bold text-[#181616]">76.560 km</div>
+          </div>
+        </div>
+        <div class="bg-[#e8f6f5] border border-[#b2e0de] rounded p-3 text-[10px] text-[#004d4b] mt-1">
+          <strong>Verifica Integrità Centralina ECU:</strong> Nessuna anomalia rilevata. Percorrenza annua certificata: <strong>18.420 km</strong> (Media consumo: 16,4 km/L).
+        </div>
+        ${a4Footer(7)}
+      `,
+      8: `
+        ${a4Header('Indice Allegati OCR (300 DPI) & Firma Digitale')}
+        <div class="text-[10px] text-[#3a3636] leading-relaxed">
+          Questo dossier include <strong>38 scansioni OCR ad alta risoluzione</strong> allegate in formato PDF/A-2b per la conservazione sostitutiva a norma di legge.
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-1 text-[9px]">
+          <div class="border border-[#d8d2d2] rounded p-2 bg-[#f7f5f5]">
+            <div class="font-bold text-[#181616]">Fattura #FT-2026-014</div>
+            <div class="text-[#5c5656]">Officina Alfa Romeo • 245,00 €</div>
+          </div>
+          <div class="border border-[#d8d2d2] rounded p-2 bg-[#f7f5f5]">
+            <div class="font-bold text-[#181616]">Ricevuta PagoPA ACI</div>
+            <div class="text-[#5c5656]">Bollo Auto 2026 • 285,00 €</div>
+          </div>
+          <div class="border border-[#d8d2d2] rounded p-2 bg-[#f7f5f5]">
+            <div class="font-bold text-[#181616]">Quietanza UnipolSai</div>
+            <div class="text-[#5c5656]">RC Auto + Kasko • 640,00 €</div>
+          </div>
+          <div class="border border-[#d8d2d2] rounded p-2 bg-[#f7f5f5]">
+            <div class="font-bold text-[#181616]">Lotto Scontrini Carburante</div>
+            <div class="text-[#5c5656]">32 Ricevute OCR • 1.840,00 €</div>
+          </div>
+        </div>
+        <div class="mt-2 p-2.5 bg-[#f2efef] rounded border border-[#d8d2d2] font-mono text-[8px] text-[#4a4545] break-all">
+          SHA-256: 8f92c40b19e2a74d88c1039f44e2b901a77c5e21d098f3a11b2c4d5e6f7a8b9c
+        </div>
+        ${a4Footer(8)}
+      `
+    };
+
+    function renderPdfPage(page) {
+      currentPage = Math.max(1, Math.min(totalPages, page));
+      if (a4Sheet) {
+        a4Sheet.innerHTML = pdfPages[currentPage];
+      }
+      if (pageIndicator) {
+        pageIndicator.textContent = `Pagina ${currentPage} di ${totalPages}`;
+      }
+      if (prevBtn) prevBtn.disabled = currentPage === 1;
+      if (nextBtn) nextBtn.disabled = currentPage === totalPages;
+
+      if (pillsContainer) {
+        pillsContainer.innerHTML = '';
+        for (let i = 1; i <= totalPages; i++) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.textContent = i;
+          pill.className = i === currentPage
+            ? 'w-7 h-7 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center flex-shrink-0 shadow-[0_0_8px_rgba(255,79,118,0.4)] transition-all'
+            : 'w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center flex-shrink-0 transition-all';
+          pill.addEventListener('click', () => renderPdfPage(i));
+          pillsContainer.appendChild(pill);
+        }
+      }
+    }
+
+    function openPdfModal() {
+      if (!pdfModal) return;
+      renderPdfPage(1);
+      pdfModal.classList.remove('hidden');
+      pdfModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePdfModal() {
+      if (!pdfModal) return;
+      pdfModal.classList.add('hidden');
+      pdfModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    if (previewCard) {
+      previewCard.addEventListener('click', openPdfModal);
+      previewCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPdfModal();
+        }
+      });
+    }
+
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closePdfModal);
+    if (prevBtn) prevBtn.addEventListener('click', () => renderPdfPage(currentPage - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderPdfPage(currentPage + 1));
+
+    if (modalExportBtn) {
+      modalExportBtn.addEventListener('click', () => {
+        closePdfModal();
+        triggerExportToast();
+      });
+    }
+
+    // Touch Swipe Support for A4 Pages
+    let touchStartX = 0;
+    if (swipeArea) {
+      swipeArea.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      swipeArea.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 45) {
+          if (diff > 0 && currentPage < totalPages) {
+            renderPdfPage(currentPage + 1);
+          } else if (diff < 0 && currentPage > 1) {
+            renderPdfPage(currentPage - 1);
+          }
+        }
+      }, { passive: true });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-4px_16px_rgba(0,0,0,0.35)]" data-active-classes="text-primary font-bold"><div class="h-20 px-gutter flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="garage" href="#"><span class="material-symbols-outlined text-[24px]">directions_car</span><span class="font-label-md text-label-md uppercase tracking-wider">Garage</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="scadenze" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-md text-label-md uppercase tracking-wider">Scadenze</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="avvisi" href="#"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="font-label-md text-label-md uppercase tracking-wider">Avvisi</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="profilo" href="#"><span class="material-symbols-outlined text-[24px]">manage_accounts</span><span class="font-label-md text-label-md uppercase tracking-wider">Profilo</span></a></div></nav></body></html>

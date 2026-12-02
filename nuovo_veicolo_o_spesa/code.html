@@ -1,0 +1,232 @@
+<!DOCTYPE html><html class="dark" lang="it"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;family=Geist:wght@100..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"inverse-primary": "#bd0345", error: "#ffb4ab", "on-primary": "#670022", outline: "#aa888c", "on-primary-fixed-variant": "#910033", background: "#151313", "inverse-surface": "#e7e1e1", "surface-container-low": "#1d1b1b", "tertiary-fixed": "#5ef8f4", "on-secondary": "#502400", "on-error": "#690005", "tertiary-container": "#00a19e", "on-surface": "#e7e1e1", "on-background": "#e7e1e1", "error-container": "#93000a", "primary-fixed-dim": "#ffb2bb", secondary: "#ffb785", "secondary-fixed-dim": "#ffb785", "surface-dim": "#151313", "on-error-container": "#ffdad6", "surface-container-lowest": "#0f0e0e", "on-primary-fixed": "#400012", "outline-variant": "#5b4043", "secondary-fixed": "#ffdcc6", "surface-variant": "#373434", "on-secondary-container": "#542600", tertiary: "#35dcd8", "on-tertiary-fixed": "#00201f", "secondary-container": "#f17b00", "surface-container-highest": "#373434", "on-secondary-fixed-variant": "#723600", "on-tertiary-fixed-variant": "#00504e", "surface-bright": "#3b3838", "surface-tint": "#ffb2bb", "on-tertiary": "#003736", primary: "#ffb2bb", "primary-fixed": "#ffd9dd", "inverse-on-surface": "#323030", "on-secondary-fixed": "#301400", "surface-container": "#211f1f", "tertiary-fixed-dim": "#35dcd8", surface: "#151313", "on-surface-variant": "#e3bdc1", "primary-container": "#ff4f76", "surface-container-high": "#2c2929", "on-tertiary-container": "#00302e", "on-primary-container": "#5a001d"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {margin: "1rem", gutter: "1rem", "space-md": "1rem", "space-xl": "2rem", "space-lg": "1.5rem", "margin-tablet": "2rem", "gutter-sm": "0.75rem", "space-xs": "0.25rem", "space-sm": "0.5rem"}, fontFamily: {"headline-md": ["Archivo Narrow"], display: ["Roboto Flex"], "title-md": ["Geist"], "metric-xl": ["Archivo Narrow"], "headline-lg": ["Archivo Narrow"], "label-technical": ["Geist"], "body-sm": ["Geist"], "label-md": ["Geist"], "headline-sm": ["Archivo Narrow"], "metric-md": ["Archivo Narrow"], "body-md": ["Geist"], "label-lg": ["Geist"], "body-lg": ["Geist"], headline: ["Roboto Flex"], body: ["Roboto Flex"], label: ["Roboto Flex"]}, fontSize: {"headline-md": ["24px", {lineHeight: "28px", fontWeight: "600"}], display: ["44px", {lineHeight: "48px", fontWeight: "700"}], "title-md": ["17px", {lineHeight: "22px", fontWeight: "600"}], "metric-xl": ["40px", {lineHeight: "44px", fontWeight: "700"}], "headline-lg": ["32px", {lineHeight: "36px", fontWeight: "700"}], "label-technical": ["10px", {lineHeight: "12px", fontWeight: "700"}], "body-sm": ["13px", {lineHeight: "18px", fontWeight: "400"}], "label-md": ["11px", {lineHeight: "14px", fontWeight: "600"}], "headline-sm": ["20px", {lineHeight: "24px", fontWeight: "600"}], "metric-md": ["28px", {lineHeight: "32px", fontWeight: "700"}], "body-md": ["14px", {lineHeight: "20px", fontWeight: "400"}], "label-lg": ["13px", {lineHeight: "16px", fontWeight: "600"}], "body-lg": ["16px", {lineHeight: "24px", fontWeight: "400"}]}}}};</script><style>@layer base { html, body { width: 100vw; margin: 0; padding: 0; min-height: 100%; background-color: #151313; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Carify Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDHXa38pFhy28GwuValoKs28NzxWoOlf-qFSwnsQX_i4AihZPUzZUNZocXglWUs1KNjcS-NLzxXLOxksOsFVO9BUgOrNLGuQeI8UYiplpVZaGD6ytA5d4VHr2QgjWRz_wuPXj_oqn-aWq-2676mR8BSEusZrAKnTw1CAsIrlxFD0Ta8lAtIdlrW2mk7s0bIUTtebRAdJ3_90ZK1MeKjGFKepJ8cX_LUmzgiA4oNSrwHJQ"><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">CARIFY</span><span class="font-label-technical text-label-technical uppercase tracking-widest text-primary">Garage</span></div></div><div class="flex items-center gap-space-sm"><div class="hidden xs:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-high"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span><span class="font-label-technical text-label-technical text-tertiary uppercase">OBD-II OK</span></div><button aria-label="Profilo di Marco" class="flex items-center justify-center p-0.5 rounded-full ring-2 ring-outline-variant hover:ring-primary transition-all duration-200 focus:outline-none"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEPnlJSKTaKv6_F5pkTn-fsL36gczZu8avQvw53LgZfERZ_lr3B8JCXi4sB96-ZjHSVMpqj8ysK65dk9NhZCL1UXRw6BfxuQq1mymHSA808Zi1QL4IXLiQf5xkjeAAOugZp8zLeCdJ_FnmyFxSJRB8tjwUQwzCsOKHk1HdD2Ht68SNqC8dUliSpwM4Y-tIKVlAcXZiU1AjnVgSKAaWbqFwwrBLQwYxvh6DT7nzL-kq"></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface"><div class="flex flex-col w-full pb-10">
+<!-- Dynamic Context Banner -->
+<section class="px-margin pt-space-md pb-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<span class="font-label-technical text-label-technical uppercase tracking-widest text-primary">Scheda Veicolo Attivo</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button aria-label="Cerca" class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" type="button">
+<span class="material-symbols-outlined text-[19px]">search</span>
+</button>
+<button aria-label="Notifiche" class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" type="button">
+<span class="material-symbols-outlined text-[19px]">notifications_none</span>
+</button>
+</div>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<h2 class="font-headline-md text-headline-md uppercase tracking-tight text-on-surface">Alfa Romeo Giulia</h2>
+<span class="font-metric-md text-metric-md text-tertiary">74.500 <span class="font-label-technical text-label-technical text-on-surface-variant uppercase">km</span></span>
+</div>
+<div class="w-full h-1 bg-surface-container-high rounded-full overflow-hidden mt-1">
+<div class="h-full bg-gradient-to-r from-primary-container via-secondary to-tertiary w-3/4 rounded-full"></div>
+</div>
+</section>
+<!-- Form Content Area -->
+<form class="flex flex-col gap-space-lg px-margin mt-space-sm" id="recordForm" onsubmit="event.preventDefault();">
+<!-- Header Block -->
+<div class="flex flex-col gap-1">
+<span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">Compilazione Registro</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-wide">Registra intervento o scadenza</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Archivia le spese e tieni traccia dei cicli di manutenzione programmata della tua Giulia.</p>
+</div>
+<!-- Mode Selector Pills -->
+<div class="grid grid-cols-3 gap-2 p-1 bg-surface-container-lowest rounded-xl">
+<button class="py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-all shadow-[0_0_12px_rgba(255,79,118,0.25)]" type="button">
+<span class="material-symbols-outlined text-[18px]">build</span>
+<span>Spesa</span>
+</button>
+<button class="py-2.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">alarm</span>
+<span>Scadenza</span>
+</button>
+<button class="py-2.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">directions_car</span>
+<span>Auto +</span>
+</button>
+</div>
+<!-- Inputs Container -->
+<div class="flex flex-col gap-space-md">
+<!-- Field 1: Tipo di Voce -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5" for="entry-type">
+<span class="material-symbols-outlined text-[14px] text-primary">category</span>
+          Tipo di voce
+        </label>
+<div class="relative w-full">
+<select class="w-full h-12 bg-surface-container-low rounded-lg px-4 pr-10 text-on-surface font-body-md text-body-md focus:bg-surface-container-high focus:outline-none transition-all appearance-none cursor-pointer" id="entry-type">
+<option selected="" value="maintenance">Manutenzione eseguita</option>
+<option value="inspection">Revisione periodica</option>
+<option value="tax">Bollo Auto</option>
+<option value="insurance">Assicurazione RCA</option>
+<option value="fuel">Rifornimento carburante</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant/80 pl-1">Seleziona il tipo di registrazione</span>
+</div>
+<!-- Field 2: Data & Affix Indicator -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5" for="entry-date">
+<span class="material-symbols-outlined text-[14px] text-tertiary">calendar_today</span>
+          Data
+        </label>
+<div class="relative w-full">
+<input class="w-full h-12 bg-surface-container-low rounded-lg px-4 pr-11 text-on-surface font-body-md text-body-md focus:bg-surface-container-high focus:outline-none transition-all tracking-wide" id="entry-date" placeholder="GG/MM/AAAA" type="text" value="15/01/2027">
+<div class="absolute inset-y-0 right-0 flex items-center pr-3 text-tertiary pointer-events-none">
+<span class="material-symbols-outlined text-[20px]">event</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant/80 pl-1">Data dell'intervento o della scadenza</span>
+</div>
+<!-- Field 3: Importo -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5" for="entry-amount">
+<span class="material-symbols-outlined text-[14px] text-secondary">payments</span>
+          Importo
+        </label>
+<div class="relative w-full flex items-center">
+<span class="absolute left-4 font-headline-sm text-headline-sm text-primary">€</span>
+<input class="w-full h-12 bg-surface-container-low rounded-lg pl-10 pr-12 text-on-surface font-headline-sm text-headline-sm tracking-tight focus:bg-surface-container-high focus:outline-none transition-all placeholder:text-on-surface-variant/40" id="entry-amount" placeholder="0" step="any" type="number" value="120">
+<span class="absolute right-4 font-label-technical text-label-technical uppercase text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">EUR</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant/80 pl-1">Costo dell'operazione</span>
+</div>
+<!-- Field 4: Descrizione -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5" for="entry-desc">
+<span class="material-symbols-outlined text-[14px] text-on-surface">notes</span>
+          Descrizione
+        </label>
+<textarea class="w-full bg-surface-container-low rounded-lg p-3.5 text-on-surface font-body-md text-body-md focus:bg-surface-container-high focus:outline-none transition-all resize-none leading-relaxed" id="entry-desc" placeholder="Descrivi l'operazione eseguita..." rows="3">Sostituzione pastiglie freno anteriori Brembo</textarea>
+<span class="font-body-sm text-body-sm text-on-surface-variant/80 pl-1">Note e dettagli sui ricambi sostituiti</span>
+</div>
+<!-- Helper Switch: Salva nel libretto -->
+<div class="flex items-center justify-between p-3.5 bg-surface-container rounded-xl mt-1">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Salva nel libretto</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sincronizza lo storico digitale dell'auto</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="syncSwitch" type="checkbox">
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-container peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary-container after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+</div>
+<!-- Section 2: File Upload / Scanner Area -->
+<div class="flex flex-col gap-2">
+<span class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary">receipt_long</span>
+        Documentazione Fiscale
+      </span>
+<div class="bg-surface-container-low hover:bg-surface-container transition-all rounded-xl p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[22px]">attach_file</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Allega fattura o scontrino</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Supporta PDF, JPG, PNG fino a 10MB</span>
+</div>
+</div>
+<span class="font-label-technical text-label-technical uppercase tracking-wider text-outline px-2 py-1 rounded bg-surface-container-highest">Nessun file</span>
+</div>
+<div class="flex items-center gap-2 pt-1">
+<button class="flex-1 py-2.5 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-bright font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">upload_file</span>
+            Sfoglia file
+          </button>
+<button class="py-2.5 px-3 rounded-lg bg-tertiary-container text-on-tertiary-container font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors shadow-[0_0_12px_rgba(53,220,216,0.2)]" type="button">
+<span class="material-symbols-outlined text-[16px]">document_scanner</span>
+            OCR Smart
+          </button>
+</div>
+</div>
+</div>
+<!-- Bottom Spacing Cushion for Sticky Bar -->
+<div class="h-20"></div>
+</form>
+<!-- Sticky Bottom Interactive Summary & Action Bar -->
+<div class="fixed bottom-20 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl px-margin py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
+<div class="flex items-center justify-between gap-3 max-w-lg mx-auto">
+<!-- Total preview -->
+<div class="flex flex-col min-w-0 pr-2">
+<span class="font-label-technical text-label-technical uppercase tracking-widest text-on-surface-variant">Totale Voce</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md tracking-tight text-on-surface truncate" id="displayAmount">120,00</span>
+<span class="font-headline-sm text-headline-sm text-primary">€</span>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex items-center gap-2 shrink-0">
+<button aria-label="Scansione Rapida Fotocamera" class="w-11 h-11 rounded-lg bg-surface-container-high hover:bg-surface-bright flex items-center justify-center text-on-surface transition-all focus:outline-none" title="Scansiona ricevuta" type="button">
+<span class="material-symbols-outlined text-[20px] text-tertiary">photo_camera</span>
+</button>
+<button class="px-3.5 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+          Annulla
+        </button>
+<button class="px-4 h-11 rounded-lg bg-primary-container hover:opacity-95 text-on-primary-container font-label-lg text-label-lg flex items-center gap-1.5 shadow-[0_0_16px_rgba(255,79,118,0.35)] active:scale-95 transition-all" id="submitBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+<span>Salva</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const amountInput = document.getElementById('entry-amount');
+    const displayAmount = document.getElementById('displayAmount');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (amountInput && displayAmount) {
+      amountInput.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val)) {
+          displayAmount.textContent = val.toLocaleString('it-IT', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        } else {
+          displayAmount.textContent = '0,00';
+        }
+      });
+    }
+
+    if (submitBtn) {
+      submitBtn.addEventListener('click', () => {
+        submitBtn.classList.add('scale-95');
+        setTimeout(() => {
+          submitBtn.classList.remove('scale-95');
+          const originalText = submitBtn.innerHTML;
+          submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Salvato</span>';
+          setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+          }, 1200);
+        }, 150);
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-4px_16px_rgba(0,0,0,0.35)]" data-active-classes="text-primary font-bold"><div class="h-20 px-gutter flex items-center justify-around"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 transition-colors duration-150 text-primary font-bold" data-path="garage" href="#"><span class="material-symbols-outlined text-[24px]">directions_car</span><span class="font-label-md text-label-md uppercase tracking-wider">Garage</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="scadenze" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-md text-label-md uppercase tracking-wider">Scadenze</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-1 text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="avvisi" href="#"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="font-label-md text-label-md uppercase tracking-wider">Avvisi</span></a></div></nav>
+
+</body></html>
