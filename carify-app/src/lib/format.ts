@@ -84,15 +84,6 @@ export function relativeDays(days: number) {
   return `Tra ${days} giorni`;
 }
 
-/** Accept "15/01/2027" or ISO; returns ISO or null */
-export function parseItalianDate(s: string): string | null {
-  const m = s.trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-  if (!m) return null;
-  const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 9, 0);
-  if (isNaN(d.getTime())) return null;
-  return d.toISOString();
-}
-
 export function todayItalian() {
   return dmy(new Date().toISOString());
 }

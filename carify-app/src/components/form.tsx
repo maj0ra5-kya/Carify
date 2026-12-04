@@ -3,7 +3,7 @@ import { ReactNode, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { Chip, Icon, IconName, isHovered, sentence, T, tap } from '@/components/ui';
 import { useDesktop } from '@/lib/layout';
-import { dmy, hhmm, parseItalianDate } from '@/lib/format';
+import { dmy, hhmm } from '@/lib/format';
 import { colors, radius } from '@/theme';
 
 export function Field({ label, icon, hint, children, style }: { label: string; icon?: IconName; hint?: string; children: ReactNode; style?: object }) {
@@ -84,35 +84,84 @@ export function amountText(n?: number) {
   return n ? String(n).replace('.', ',') : '';
 }
 
-/** Selettore data/ora: picker nativo su iPhone, campo testo sul web. */
+const pad2 = (n: number) => String(n).padStart(2, '0');
+/** Valore per <input type="date|time">: "2026-12-04" o "09:30" (ora locale) */
+const inputValue = (d: Date, mode: 'date' | 'time') =>
+  mode === 'date' ? `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+/**
+ * Web, PWA e PC: un campo <input type="date|time"> invisibile steso sopra il riquadro. Toccandolo si apre il
+ * selettore del sistema (rotelle su iPhone, calendario su PC); il riquadro mostra la data in italiano.
+ */
+function WebPicker({ value, mode, onPick, children }: { value?: Date; mode: 'date' | 'time'; onPick: (d: Date) => void; children: ReactNode }) {
+  const desktop = useDesktop();
+  const [focus, setFocus] = useState(false);
+  const base = value ?? new Date();
+  return (
+    <View style={[styles.input, desktop && styles.inputDesktop, focus && (desktop ? styles.inputFocusDesktop : styles.inputFocus), { position: 'relative' }]}>
+      {children}
+      <input
+        type={mode}
+        value={value ? inputValue(value, mode) : ''}
+        aria-label={mode === 'date' ? 'Scegli la data' : "Scegli l'ora"}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        onClick={(e) => {
+          // sul PC il calendario si apre solo cliccando l'icona: showPicker lo apre da tutto il riquadro
+          try {
+            (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+          } catch {
+            // già aperto o non supportato: resta il comportamento normale del campo
+          }
+        }}
+        onChange={(e) => {
+          const t = e.currentTarget.value;
+          if (!t) return; // "Cancella" nel selettore: la data resta quella di prima
+          const d = new Date(base);
+          if (mode === 'date') {
+            const [y, m, day] = t.split('-').map(Number);
+            d.setFullYear(y, m - 1, day);
+            if (!value) d.setHours(9, 0, 0, 0);
+          } else {
+            const [h, min] = t.split(':').map(Number);
+            d.setHours(h, min, 0, 0);
+          }
+          if (!isNaN(d.getTime())) {
+            tap();
+            onPick(d);
+          }
+        }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          margin: 0,
+          padding: 0,
+          border: 0,
+          opacity: 0,
+          cursor: 'pointer',
+          fontSize: 16, // sotto i 16px Safari su iPhone ingrandisce la pagina
+          colorScheme: 'dark',
+          boxSizing: 'border-box',
+        }}
+      />
+    </View>
+  );
+}
+
+/** Selettore data/ora: picker nativo su iPhone, selettore del browser su web e PC. */
 export function DateField({ value, onChange, mode = 'date' }: { value: Date; onChange: (d: Date) => void; mode?: 'date' | 'time' }) {
-  const [text, setText] = useState(mode === 'date' ? dmy(value.toISOString()) : hhmm(value.toISOString()));
   const [androidOpen, setAndroidOpen] = useState(false);
 
   if (Platform.OS === 'web') {
     return (
-      <Input
-        value={text}
-        onChangeText={(t) => {
-          setText(t);
-          if (mode === 'date') {
-            const iso = parseItalianDate(t);
-            if (iso) {
-              const d = new Date(iso);
-              d.setHours(value.getHours(), value.getMinutes());
-              onChange(d);
-            }
-          } else {
-            const m = t.match(/^(\d{1,2})[:.](\d{2})$/);
-            if (m) {
-              const d = new Date(value);
-              d.setHours(Number(m[1]), Number(m[2]));
-              onChange(d);
-            }
-          }
-        }}
-        placeholder={mode === 'date' ? 'GG/MM/AAAA' : 'HH:MM'}
-      />
+      <WebPicker value={value} mode={mode} onPick={onChange}>
+        <T v="body" style={{ flex: 1 }}>
+          {mode === 'date' ? dmy(value.toISOString()) : hhmm(value.toISOString())}
+        </T>
+        <Icon name={mode === 'date' ? 'calendar-month-outline' : 'clock-outline'} size={18} color={colors.primaryLight} />
+      </WebPicker>
     );
   }
 
@@ -156,6 +205,21 @@ export function DateField({ value, onChange, mode = 'date' }: { value: Date; onC
 
 /** Data facoltativa: "Non impostata" finché l'utente non la sceglie */
 export function OptionalDateField({ value, onChange, placeholder = 'Non impostata' }: { value?: string; onChange: (iso?: string) => void; placeholder?: string }) {
+  if (!value && Platform.OS === 'web') {
+    return (
+      <WebPicker mode="date" onPick={(d) => onChange(d.toISOString())}>
+        <T v="body" c={colors.ink3} style={{ flex: 1 }}>
+          {placeholder}
+        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Icon name="calendar-plus" size={18} color={colors.primaryLight} />
+          <T v="technical" c={colors.primaryLight}>
+            IMPOSTA
+          </T>
+        </View>
+      </WebPicker>
+    );
+  }
   if (!value) {
     return (
       <Pressable
