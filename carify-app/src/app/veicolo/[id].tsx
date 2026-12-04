@@ -8,6 +8,8 @@ import type { ExpenseCategory } from '@/data/types';
 import { confirm } from '@/lib/confirm';
 import { kindMeta } from '@/lib/deadlines';
 import { daysUntil, dmy, euro, num, relativeDays } from '@/lib/format';
+import { dec, fuelUnit } from '@/lib/fuel';
+import { FuelCard } from '@/components/FuelCard';
 import { SpendChart } from '@/components/SpendChart';
 import { useDesktop } from '@/lib/layout';
 import { colors, glow, radius } from '@/theme';
@@ -168,6 +170,7 @@ export default function VehicleScreen() {
                 Ultimo tagliando a {num(v.lastServiceKm)} km · ogni {num(v.serviceIntervalKm)} km
               </T>
             </Card>
+            <FuelCard vehicle={v} expenses={expenses} />
             {v.budget > 0 && (
               <Card style={{ gap: 10 }}>
                 <T v="labelLg" c={colors.ink2}>
@@ -250,7 +253,9 @@ export default function VehicleScreen() {
                       {e.title}
                     </T>
                     <T v="bodySm" c={colors.ink2} numberOfLines={1}>
-                      {[e.provider, e.km ? `${num(e.km)} km` : ''].filter(Boolean).join(' · ') || 'Tocca per modificare'}
+                      {[e.provider, e.km ? `${num(e.km)} km` : '', e.fuelQty ? `${dec(e.fuelQty, 2)} ${fuelUnit(v.fuel).qty === 'L' ? 'l' : fuelUnit(v.fuel).qty}${e.fullTank ? ' · pieno' : ''}` : '']
+                        .filter(Boolean)
+                        .join(' · ') || 'Tocca per modificare'}
                     </T>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>

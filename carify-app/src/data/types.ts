@@ -49,6 +49,10 @@ export interface Expense {
   deadlineId?: string; // spesa creata completando un appuntamento
   /** Se la spesa è una revisione, un tagliando, il rinnovo assicurazione o il bollo */
   service?: ServiceKind;
+  /** Rifornimento: litri (kg per il metano, kWh per l'elettrica) */
+  fuelQty?: number;
+  /** Rifornimento: pieno fatto (serve per calcolare i consumi da un pieno all'altro) */
+  fullTank?: boolean;
 }
 
 export type DeadlineKind = 'ministeriale' | 'assicurazione' | 'tassa' | 'officina' | 'gomme' | 'controllo';

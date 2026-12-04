@@ -10,6 +10,7 @@ import { confirm } from '@/lib/confirm';
 import { kindMeta, NOTIFY_OPTIONS } from '@/lib/deadlines';
 import { SERVICE_KINDS, serviceMeta } from '@/lib/obligations';
 import { euro, num } from '@/lib/format';
+import { dec, fuelUnit } from '@/lib/fuel';
 import { colors, radius } from '@/theme';
 
 type Tab = 'spesa' | 'scadenza';
@@ -53,6 +54,8 @@ export default function NuovoScreen() {
   const [expDate, setExpDate] = useState(() => (editExpense ? new Date(editExpense.date) : new Date()));
   const [km, setKm] = useState(editExpense?.km ? String(editExpense.km) : '');
   const [inLogbook, setInLogbook] = useState(editExpense?.inLogbook ?? true);
+  const [fuelQty, setFuelQty] = useState(amountText(editExpense?.fuelQty));
+  const [fullTank, setFullTank] = useState(editExpense?.fullTank ?? true);
   // scadenza
   const [kind, setKind] = useState<DeadlineKind>(initialKind);
   const [dlDate, setDlDate] = useState(() => {
@@ -72,6 +75,9 @@ export default function NuovoScreen() {
 
   const v = store.vehicle(vehicleId);
   const amountNum = parseAmount(amount);
+  const unit = fuelUnit(v?.fuel);
+  const isFuel = tab === 'spesa' && category === 'carburante';
+  const qtyNum = parseAmount(fuelQty);
 
   if (store.vehicles.length === 0) {
     return (
@@ -96,6 +102,13 @@ export default function NuovoScreen() {
     setService(s);
   };
 
+  const changeCategory = (c: ExpenseCategory) => {
+    // per i rifornimenti propone "Rifornimento" come descrizione
+    if (c === 'carburante' && !title.trim()) setTitle('Rifornimento');
+    if (category === 'carburante' && c !== 'carburante' && title === 'Rifornimento') setTitle('');
+    setCategory(c);
+  };
+
   const save = () => {
     setError(null);
     if (!vehicleId) return setError('Scegli un veicolo.');
@@ -112,6 +125,8 @@ export default function NuovoScreen() {
         km: parseInteger(km) || undefined,
         inLogbook,
         service: service === 'none' ? undefined : service,
+        fuelQty: isFuel && qtyNum > 0 ? qtyNum : undefined,
+        fullTank: isFuel && qtyNum > 0 ? fullTank : undefined,
       };
       if (editExpense) store.updateExpense(editExpense.id, data);
       else store.addExpense(data);
@@ -200,7 +215,7 @@ export default function NuovoScreen() {
             />
           </Field>
           <Field label="Tipo di spesa" icon="shape-outline">
-            <ChipSelect options={EXPENSE_CATS} value={category} onChange={setCategory} />
+            <ChipSelect options={EXPENSE_CATS} value={category} onChange={changeCategory} />
           </Field>
           <Field label="Descrizione *" icon="text">
             <Input value={title} onChangeText={setTitle} placeholder="Es. Tagliando, pieno, pastiglie freno…" />
@@ -213,8 +228,35 @@ export default function NuovoScreen() {
               <DateField value={expDate} onChange={setExpDate} />
             </Field>
           </View>
-          <Field label="Chilometri al momento" icon="speedometer" hint={v ? `Se più alti di ${num(v.km)} km aggiornano il contachilometri.` : undefined}>
-            <Input value={km} onChangeText={setKm} keyboardType="number-pad" placeholder="Facoltativo" suffix="KM" />
+          {isFuel && (
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <Field
+                label={unit.label}
+                icon={unit.qty === 'kWh' ? 'ev-station' : 'gas-station-outline'}
+                style={{ flex: 1 }}
+                hint={qtyNum > 0 && amountNum > 0 ? `${dec(amountNum / qtyNum, 3)} €/${unit.qty === 'L' ? 'l' : unit.qty}` : 'Serve per i consumi'}
+              >
+                <Input value={fuelQty} onChangeText={setFuelQty} keyboardType="decimal-pad" placeholder="0,00" suffix={unit.qty.toUpperCase()} />
+              </Field>
+              <Field label={unit.per100 ? 'Ricarica completa' : 'Pieno'} icon="gauge-full" style={{ flex: 1 }} hint={fullTank ? 'Fino in fondo' : 'Rifornimento parziale'}>
+                <View style={{ height: 48, justifyContent: 'center' }}>
+                  <Toggle value={fullTank} onChange={setFullTank} />
+                </View>
+              </Field>
+            </View>
+          )}
+          <Field
+            label="Chilometri al momento"
+            icon="speedometer"
+            hint={
+              isFuel && qtyNum > 0 && !parseInteger(km)
+                ? "Con i km del contachilometri Carify calcola i consumi da un pieno all'altro."
+                : v
+                  ? `Se più alti di ${num(v.km)} km aggiornano il contachilometri.`
+                  : undefined
+            }
+          >
+            <Input value={km} onChangeText={setKm} keyboardType="number-pad" placeholder={isFuel ? 'Per i consumi' : 'Facoltativo'} suffix="KM" />
           </Field>
           <Field label="Officina / fornitore" icon="storefront-outline">
             <Input value={provider} onChangeText={setProvider} placeholder="Facoltativo" />
