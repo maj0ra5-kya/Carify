@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('carifyDesktop', {
   isDesktop: true,
-  version: '1.2.0',
+  version: '1.4.0',
   savePdf: (html, fileName) => ipcRenderer.invoke('carify:save-pdf', String(html), String(fileName || '')),
   printHtml: (html) => ipcRenderer.invoke('carify:print', String(html)),
   focus: () => ipcRenderer.send('carify:focus'),

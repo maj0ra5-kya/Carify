@@ -1,7 +1,7 @@
 {
   "name": "carify-desktop",
   "productName": "Carify",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Carify per PC: garage, spese e scadenze dei tuoi veicoli",
   "main": "main.js",
   "private": true,
