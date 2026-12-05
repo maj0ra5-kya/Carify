@@ -9,7 +9,9 @@ import { confirm } from '@/lib/confirm';
 import { kindMeta } from '@/lib/deadlines';
 import { daysUntil, dmy, euro, num, relativeDays } from '@/lib/format';
 import { dec, fuelUnit } from '@/lib/fuel';
+import { ExpenseFilters } from '@/components/ExpenseFilters';
 import { FuelCard } from '@/components/FuelCard';
+import { filterExpenses, isFiltering, NO_FILTER } from '@/lib/expenseFilter';
 import { SpendChart } from '@/components/SpendChart';
 import { useDesktop } from '@/lib/layout';
 import { colors, glow, radius } from '@/theme';
@@ -30,6 +32,7 @@ export default function VehicleScreen() {
   const [showAllExp, setShowAllExp] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
   const [kmEdit, setKmEdit] = useState<string | null>(null);
+  const [expFilter, setExpFilter] = useState(NO_FILTER);
 
   if (!v) {
     return (
@@ -40,7 +43,11 @@ export default function VehicleScreen() {
   }
 
   const expenses = store.expenses.filter((e) => e.vehicleId === v.id).sort((a, b) => b.date.localeCompare(a.date));
-  const shownExp = showAllExp ? expenses : expenses.slice(0, 3);
+  // con pochi rifornimenti/spese la ricerca non serve: compare da 4 spese in su
+  const canFilter = expenses.length > 3;
+  const filtering = canFilter && isFiltering(expFilter);
+  const foundExp = filtering ? filterExpenses(expenses, expFilter) : expenses;
+  const shownExp = showAllExp || filtering ? foundExp : foundExp.slice(0, 3);
   const deadlines = store.upcoming.filter((d) => d.vehicleId === v.id);
   const urgent = deadlines.find((d) => daysUntil(d.date) <= 60);
   const spendMaint = yearlyMaintenance(store.expenses, v.id);
@@ -237,8 +244,11 @@ export default function VehicleScreen() {
         {/* Spese */}
         <SectionTitle title="Spese e interventi" count={expenses.length} action="Aggiungi" onAction={() => router.push({ pathname: '/nuovo', params: { tab: 'spesa', vehicleId: v.id } })} />
         <SpendChart expenses={expenses} />
+        {canFilter && <ExpenseFilters expenses={expenses} filter={expFilter} onChange={setExpFilter} results={foundExp} />}
         {expenses.length === 0 ? (
           <EmptyState icon="receipt-text-outline" title="Nessuna spesa" text="Registra tagliandi, rifornimenti, riparazioni e tasse per avere lo storico completo." />
+        ) : foundExp.length === 0 ? (
+          <EmptyState icon="text-search" title="Nessuna spesa trovata" text="Prova con un'altra parola o togli qualche filtro." />
         ) : (
           <Card style={{ paddingVertical: 4 }}>
             {shownExp.map((e, i) => (
@@ -267,7 +277,7 @@ export default function VehicleScreen() {
                 </Pressable>
               </View>
             ))}
-            {expenses.length > 3 && (
+            {!filtering && expenses.length > 3 && (
               <>
                 <Divider />
                 <Pressable onPress={() => setShowAllExp((s) => !s)} style={styles.expand}>
