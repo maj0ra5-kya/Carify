@@ -57,6 +57,24 @@ export function ensureSchema() {
         photos jsonb NOT NULL DEFAULT '{}'::jsonb,
         expires_at timestamptz NOT NULL
       )`;
+      // accesso con Google: l'account collegato (sub di Google), e i passaggi brevi dell'accesso
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub text`;
+      await sql`CREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub)`;
+      await sql`CREATE TABLE IF NOT EXISTS oauth_states (
+        state_hash text PRIMARY KEY,
+        challenge text NOT NULL,
+        return_url text NOT NULL,
+        hash boolean NOT NULL DEFAULT false,
+        expires_at timestamptz NOT NULL
+      )`;
+      await sql`CREATE TABLE IF NOT EXISTS oauth_codes (
+        code_hash text PRIMARY KEY,
+        challenge text NOT NULL,
+        sub text NOT NULL,
+        email text NOT NULL,
+        name text,
+        expires_at timestamptz NOT NULL
+      )`;
     })().catch((e) => {
       ready = undefined;
       throw e;

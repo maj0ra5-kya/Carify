@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('carifyDesktop', {
   focus: () => ipcRenderer.send('carify:focus'),
   exportBackup: () => ipcRenderer.invoke('carify:export-backup'),
   importBackup: () => ipcRenderer.invoke('carify:import-backup'),
-  // accesso con Google nel browser predefinito: { idToken }, { error: codice } oppure null (annullato / 5 minuti)
+  // accesso con Google nel browser di Windows: { code }, { error } oppure null (annullato / 5 minuti)
+  googleSignIn: (startUrl) => ipcRenderer.invoke('carify:google-sign-in', String(startUrl || '')),
 });

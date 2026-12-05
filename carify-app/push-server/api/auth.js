@@ -9,6 +9,8 @@
 //   reset    { email, recoveryCode, password }      → { token, user, recoveryCode }  (password dimenticata)
 //   recovery { password }                           → { recoveryCode }  (nuovo codice di recupero)
 //   delete   { password }                           → { ok }  (account, dati e foto)
+// Account creati con Google (senza password): verify, delete e password non chiedono la password ma
+// un accesso fatto da meno di 10 minuti; "password" imposta la prima password e dà il codice di recupero.
 import {
   allow,
   clearAttempts,
@@ -58,7 +60,7 @@ export default async function handler(req, res) {
       const email = normEmail(body.email);
       if (!validEmail(email)) return fail(res, 400, 'auth/invalid-email');
       if (!(await allow(`${action}:${email}`, 8, 15)) || !(await allow(`${action}-ip:${ip}`, 40, 15))) return fail(res, 429, 'auth/too-many-requests');
-      const [u] = await sql`SELECT id, email, pass_hash, recovery_hash FROM users WHERE email = ${email}`;
+      const [u] = await sql`SELECT id, email, pass_hash, recovery_hash, google_sub IS NOT NULL AS has_google FROM users WHERE email = ${email}`;
       if (action === 'login') {
         if (!(await verifyOrDummy(body.password, u?.pass_hash))) return fail(res, 401, 'auth/invalid-credential');
         await clearAttempts(`login:${email}`);
@@ -84,19 +86,28 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // azioni che chiedono di nuovo la password
+    // azioni che chiedono di nuovo la password (o, senza password, un accesso con Google recente)
+    if (!['verify', 'password', 'recovery', 'delete'].includes(action)) return fail(res, 404, 'unknown-action');
     if (!(await allow(`confirm:${me.id}`, 8, 15))) return fail(res, 429, 'auth/too-many-requests');
-    const [u] = await sql`SELECT pass_hash FROM users WHERE id = ${me.id}`;
-    const current = action === 'password' ? body.current : body.password;
-    if (!(await verifyOrDummy(current, u?.pass_hash))) return fail(res, 401, 'auth/wrong-password');
-    await clearAttempts(`confirm:${me.id}`);
+    if (me.has_password) {
+      const [u] = await sql`SELECT pass_hash FROM users WHERE id = ${me.id}`;
+      const current = action === 'password' ? body.current : body.password;
+      if (!(await verifyOrDummy(current, u?.pass_hash))) return fail(res, 401, 'auth/wrong-password');
+      await clearAttempts(`confirm:${me.id}`);
+    } else {
+      if (action === 'recovery') return fail(res, 400, 'carify/no-password');
+      if (!me.recent) return fail(res, 401, 'auth/requires-recent-login');
+    }
 
     if (action === 'verify') return res.status(200).json({ ok: true });
     if (action === 'password') {
       if (!validPassword(body.password)) return fail(res, 400, 'auth/weak-password');
-      await sql`UPDATE users SET pass_hash = ${await hashSecret(body.password)} WHERE id = ${me.id}`;
+      // prima password di un account Google: insieme arriva il codice di recupero
+      const recoveryCode = me.has_password ? undefined : newRecoveryCode();
+      if (recoveryCode) await sql`UPDATE users SET pass_hash = ${await hashSecret(body.password)}, recovery_hash = ${await hashSecret(normRecovery(recoveryCode))} WHERE id = ${me.id}`;
+      else await sql`UPDATE users SET pass_hash = ${await hashSecret(body.password)} WHERE id = ${me.id}`;
       await sql`DELETE FROM sessions WHERE user_id = ${me.id}`;
-      return res.status(200).json({ token: await createSession(me.id), user: publicUser(me) });
+      return res.status(200).json({ token: await createSession(me.id), user: publicUser({ ...me, has_password: true }), recoveryCode });
     }
     if (action === 'recovery') {
       const recoveryCode = newRecoveryCode();

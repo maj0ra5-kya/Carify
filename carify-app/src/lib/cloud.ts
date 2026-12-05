@@ -78,6 +78,20 @@ export function cloudErrorMessage(e: unknown): string {
       return 'Inserisci il codice di recupero.';
     case 'auth/too-many-requests':
       return 'Troppi tentativi. Riprova tra qualche minuto.';
+    case 'carify/google-not-linked':
+      return "Esiste già un account Carify con questa email. Accedi con email e password, poi tocca «Collega Google» nel Profilo: da lì in poi potrai entrare con Google.";
+    case 'carify/google-in-use':
+      return 'Questo account Google è già collegato a un altro account Carify.';
+    case 'carify/google-expired':
+      return "L'accesso con Google è scaduto. Riprova.";
+    case 'carify/google-failed':
+      return 'Accesso con Google non riuscito. Riprova.';
+    case 'carify/google-disabled':
+      return "L'accesso con Google non è ancora attivo.";
+    case 'carify/no-password':
+      return 'Il tuo account non ha ancora una password: impostala dal Profilo.';
+    case 'auth/requires-recent-login':
+      return 'Per sicurezza esci, accedi di nuovo con Google e riprova entro 10 minuti.';
     case 'auth/user-token-expired':
       return 'La sessione è scaduta: accedi di nuovo.';
     case 'unavailable':

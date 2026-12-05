@@ -58,13 +58,21 @@ export async function sessionUser(req) {
   const rows = await sql`
     UPDATE sessions SET last_used = now()
     WHERE token_hash = ${sha256(token)} AND created_at > now() - make_interval(days => ${SESSION_DAYS})
-    RETURNING user_id`;
+    RETURNING user_id, created_at > now() - interval '10 minutes' AS recent`;
   if (!rows.length) return null;
-  const [u] = await sql`SELECT id, email, created_at FROM users WHERE id = ${rows[0].user_id}`;
-  return u ? { ...u, tokenHash: sha256(token) } : null;
+  const [u] = await sql`
+    SELECT id, email, created_at, pass_hash <> '' AS has_password, google_sub IS NOT NULL AS has_google
+    FROM users WHERE id = ${rows[0].user_id}`;
+  // recent: accesso fatto da meno di 10 minuti (per gli account senza password vale come conferma)
+  return u ? { ...u, recent: rows[0].recent, tokenHash: sha256(token) } : null;
 }
 
-export const publicUser = (u) => ({ uid: u.id, email: u.email, methods: ['password'] });
+/** Account per l'app; has_password / has_google mancanti = account con la sola password. */
+export const publicUser = (u) => ({
+  uid: u.id,
+  email: u.email,
+  methods: [...(u.has_password === false ? [] : ['password']), ...(u.has_google ? ['google'] : [])],
+});
 
 /**
  * Limite ai tentativi: `max` richieste ogni `minutes` minuti per chiave (es. "login:email", "ip:1.2.3.4").

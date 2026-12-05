@@ -15,10 +15,10 @@ export interface DesktopBridge {
   /** Sostituisce i dati con quelli di un backup (chiede conferma e ricarica). */
   importBackup: () => Promise<void>;
   /**
-   * Accesso con Google nel browser di sistema (pagina accedi.html). Ritorna il token di Google,
-   * { error: codice Firebase } se l'accesso non è riuscito, o null se annullato.
+   * Accesso con Google nel browser di Windows: apre startUrl (server Carify, con ?return= verso un piccolo
+   * server locale dell'app) e aspetta il ritorno. { code } da completare, { error } o null se annullato / scaduto.
    */
-  googleSignIn?: () => Promise<{ idToken: string } | { error: string } | null>;
+  googleSignIn?: (startUrl: string) => Promise<{ code: string } | { error: string } | null>;
   /** Versione dell'app per PC. */
   version?: string;
 }

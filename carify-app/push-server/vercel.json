@@ -16,6 +16,10 @@
       "destination": "/api/auth?action=:action"
     },
     {
+      "source": "/api/google/:step",
+      "destination": "/api/google?step=:step"
+    },
+    {
       "source": "/((?!api/|cal/)[^.]*)",
       "destination": "/index.html"
     }

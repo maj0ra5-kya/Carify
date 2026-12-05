@@ -1,6 +1,8 @@
 // Carify per PC – processo principale Electron
 const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, shell } = require('electron');
+const crypto = require('crypto');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -148,6 +150,71 @@ function focusWindow() {
 }
 
 ipcMain.on('carify:focus', focusWindow);
+
+// ---------- Accesso con Google ----------
+// Google non permette di accedere dentro una finestra di Electron: l'accesso si fa nel browser di Windows
+// sul server di Carify, che alla fine rimanda a un piccolo server locale (solo 127.0.0.1, porta casuale,
+// aperto al massimo 5 minuti) con un codice monouso. L'app completa l'accesso con quel codice e il suo
+// "verifier" segreto (PKCE): il codice da solo non serve a nessuno.
+
+const SIGNIN_SERVER = 'https://carifyapp.vercel.app/api/google/start?';
+const SIGNIN_TIMEOUT_MS = 5 * 60 * 1000;
+let cancelPendingSignIn = null;
+
+const resultPage = (ok) => `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Carify</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#060606;color:#FAF7F7;font-family:'Segoe UI',system-ui,sans-serif}
+.c{text-align:center;max-width:420px;padding:24px}.i{width:64px;height:64px;border-radius:16px;margin:0 auto 18px;background:linear-gradient(135deg,#FF4571,#F27B00)}
+h1{font-size:22px;margin:0 0 8px}p{color:#B2ACAD;margin:0}</style></head>
+<body><div class="c"><div class="i"></div><h1>${ok ? 'Accesso completato' : 'Accesso non riuscito'}</h1>
+<p>${ok ? 'Puoi chiudere questa scheda e tornare a Carify.' : 'Chiudi questa scheda e riprova da Carify.'}</p></div></body></html>`;
+
+function googleSignIn(startUrl) {
+  // solo la pagina di accesso del server di Carify
+  if (typeof startUrl !== 'string' || !startUrl.startsWith(SIGNIN_SERVER) || startUrl.length > 500) return Promise.resolve({ error: 'failed' });
+  // un solo accesso alla volta: un nuovo tentativo annulla quello in corso
+  if (cancelPendingSignIn) cancelPendingSignIn();
+  const cbPath = `/callback-${crypto.randomBytes(12).toString('hex')}`;
+
+  return new Promise((resolve) => {
+    let done = false;
+    let timer = null;
+    const server = http.createServer((req, res) => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      // percorso casuale: richieste che non vengono da questo tentativo vengono ignorate
+      if (req.method !== 'GET' || url.pathname !== cbPath) {
+        res.writeHead(404).end();
+        return;
+      }
+      const code = url.searchParams.get('google_code');
+      const error = url.searchParams.get('google_error');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(resultPage(!!code));
+      if (code && /^[A-Za-z0-9_-]{16,100}$/.test(code)) finish({ code });
+      else finish({ error: error === 'cancelled' ? 'cancelled' : 'failed' });
+    });
+
+    function finish(result) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cancelPendingSignIn = null;
+      server.close();
+      server.closeAllConnections?.();
+      if (result) focusWindow(); // anche per gli errori, così il messaggio si vede
+      resolve(result);
+    }
+    cancelPendingSignIn = () => finish(null);
+
+    server.on('error', () => finish({ error: 'failed' }));
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      const page = `${startUrl}&return=${encodeURIComponent(`http://127.0.0.1:${port}${cbPath}`)}`;
+      timer = setTimeout(() => finish(null), SIGNIN_TIMEOUT_MS);
+      shell.openExternal(page).catch(() => finish({ error: 'failed' }));
+    });
+  });
+}
+
+ipcMain.handle('carify:google-sign-in', (_e, startUrl) => googleSignIn(startUrl));
 
 // ---------- Backup dei dati ----------
 

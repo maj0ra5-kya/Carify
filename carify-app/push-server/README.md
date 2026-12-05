@@ -32,6 +32,7 @@ Non essendoci un servizio email, la password dimenticata si recupera solo con il
 | `BLOB_READ_WRITE_TOKEN` | impostata da Vercel collegando il Blob store |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | chiavi Web Push di Carify (create da `setup.ps1`) |
 | `CRON_SECRET` | stringa casuale; Vercel la usa per avviare `/api/cron` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | client OAuth "Applicazione web" della Google Cloud Console per l'accesso con Google (`api/google.js`), con URI di reindirizzamento `https://carifyapp.vercel.app/api/google/callback`. Senza, il pulsante Google non compare |
 
 ## Pubblicare
 

@@ -5,10 +5,12 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useCalendarSync } from '@/components/CalendarSync';
 import { ChipSelect } from '@/components/form';
 import { Avatar, Button, Card, Divider, Icon, IconBox, IconButton, IconName, isHovered, Overline, PageTitle, pointer, Screen, T, Toggle } from '@/components/ui';
+import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
 import type { SyncInfo } from '@/data/sync';
 import { exportBackupWeb, importBackupWeb, webBackupAvailable } from '@/lib/backup';
 import { feedHttpsUrl } from '@/lib/calendar';
+import { cloudErrorMessage } from '@/lib/cloud';
 import { confirm, notify } from '@/lib/confirm';
 import { NOTIFY_OPTIONS } from '@/lib/deadlines';
 import { desktop as desktopApp } from '@/lib/desktop';
@@ -222,6 +224,22 @@ function syncView(sync: SyncInfo): { badge: string; color: string; icon: IconNam
 
 function AccountSection() {
   const store = useStore();
+  const auth = useAuth();
+  const [linking, setLinking] = useState(false);
+  const methods = store.account?.methods ?? [];
+  const hasPassword = methods.includes('password');
+  const linkGoogle = async () => {
+    if (linking) return;
+    setLinking(true);
+    try {
+      const r = await auth.linkGoogle();
+      if (r === 'redirect') return; // la pagina sta andando su Google
+      if (r === 'ok') notify('Google collegato', "D'ora in poi puoi accedere a Carify anche con Google.");
+    } catch (e) {
+      notify('Collega Google', cloudErrorMessage(e));
+    }
+    setLinking(false);
+  };
   const { account, sync } = store;
   const device = Platform.OS === 'web' ? 'computer' : 'telefono';
 
@@ -291,9 +309,21 @@ function AccountSection() {
           {sync.status !== 'syncing' && sync.status !== 'loading' && <IconButton name="refresh" label="Sincronizza ora" onPress={store.syncNow} />}
         </View>
         <Divider />
-        <LinkRow icon="lock-reset" title="Cambia password" desc="Scegli una nuova password (gli altri dispositivi dovranno accedere di nuovo)" onPress={() => router.push({ pathname: '/login', params: { mode: 'cambia' } })} />
-        <Divider />
-        <LinkRow icon="key-variant" title="Nuovo codice di recupero" desc="Serve se dimentichi la password: creane uno se hai perso il vecchio" onPress={() => router.push({ pathname: '/login', params: { mode: 'codice' } })} />
+        {auth.google && !methods.includes('google') && (
+          <>
+            <LinkRow icon="google" title={linking ? 'Attendi…' : 'Collega Google'} desc="Per accedere a Carify anche con il tuo account Google" onPress={linkGoogle} />
+            <Divider />
+          </>
+        )}
+        {hasPassword ? (
+          <>
+            <LinkRow icon="lock-reset" title="Cambia password" desc="Scegli una nuova password (gli altri dispositivi dovranno accedere di nuovo)" onPress={() => router.push({ pathname: '/login', params: { mode: 'cambia' } })} />
+            <Divider />
+            <LinkRow icon="key-variant" title="Nuovo codice di recupero" desc="Serve se dimentichi la password: creane uno se hai perso il vecchio" onPress={() => router.push({ pathname: '/login', params: { mode: 'codice' } })} />
+          </>
+        ) : (
+          <LinkRow icon="lock-plus-outline" title="Imposta una password" desc="Hai creato l'account con Google: con una password accedi anche con email e password" onPress={() => router.push({ pathname: '/login', params: { mode: 'cambia' } })} />
+        )}
         <Divider />
         <LinkRow icon="logout" title="Esci dall'account" desc={`I dati restano nell'account e vengono tolti da questo ${device}`} onPress={signOut} />
         <Divider />

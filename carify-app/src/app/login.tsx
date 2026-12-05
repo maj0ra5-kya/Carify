@@ -35,7 +35,10 @@ export default function AccessScreen() {
   const [error, setError] = useState<string | null>(null);
   /** Codice di recupero da mostrare una volta sola (dopo la registrazione o un nuovo codice) */
   const [shownCode, setShownCode] = useState<string | null>(null);
-  const t = TEXT[mode];
+  // account creato con Google: niente password da confermare (basta un accesso recente)
+  const noPassword = !!auth.user && !auth.user.methods.includes('password');
+  const t = mode === 'cambia' && noPassword ? { ...TEXT.cambia, title: 'Imposta una password' } : TEXT[mode];
+  const showGoogle = auth.google && (mode === 'accedi' || mode === 'registrati');
   const hasLocalData = store.vehicles.length > 0 || store.expenses.length > 0;
   const device = Platform.OS === 'web' ? 'questo dispositivo' : 'questo telefono';
   const needsEmail = mode === 'accedi' || mode === 'registrati' || mode === 'password';
@@ -54,7 +57,7 @@ export default function AccessScreen() {
     const mail = email.trim();
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(mail)) return setError('Inserisci un indirizzo email valido.');
     if (mode === 'password' && !recovery.trim()) return setError('Inserisci il codice di recupero.');
-    if (mode !== 'password' && !password) return setError(mode === 'accedi' || mode === 'registrati' ? 'Inserisci la password.' : 'Inserisci la password attuale.');
+    if (mode !== 'password' && !password && !noPassword) return setError(mode === 'accedi' || mode === 'registrati' ? 'Inserisci la password.' : 'Inserisci la password attuale.');
     const chosen = mode === 'registrati' ? password : newPassword;
     if (choosesPassword && chosen.length < 6) return setError('La nuova password deve avere almeno 6 caratteri.');
     setBusy(true);
@@ -67,7 +70,12 @@ export default function AccessScreen() {
         setShownCode(await auth.resetPassword(mail, recovery, newPassword));
         return setBusy(false);
       } else if (mode === 'cambia') {
-        await auth.changePassword(password, newPassword);
+        const code = await auth.changePassword(password, newPassword);
+        if (code) {
+          // prima password di un account Google: ora serve anche il codice di recupero
+          setShownCode(code);
+          return setBusy(false);
+        }
         notify('Password cambiata', 'Gli altri dispositivi dovranno accedere di nuovo con la nuova password.');
       } else if (mode === 'codice') {
         setShownCode(await auth.newRecoveryCode(password));
@@ -77,6 +85,20 @@ export default function AccessScreen() {
         notify('Account eliminato', 'Il tuo account e i dati salvati sul server sono stati eliminati.');
       }
       closeModal();
+    } catch (e) {
+      setError(cloudErrorMessage(e));
+    }
+    setBusy(false);
+  };
+
+  const google = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const r = await auth.signInWithGoogle();
+      if (r === 'redirect') return; // la pagina sta andando su Google
+      if (r === 'ok') return closeModal();
     } catch (e) {
       setError(cloudErrorMessage(e));
     }
@@ -114,6 +136,25 @@ export default function AccessScreen() {
         </Card>
       )}
 
+      {showGoogle && (
+        <>
+          <Button label="Continua con Google" icon="google" variant="secondary" size="lg" disabled={busy} onPress={google} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+            <T v="technical" c={colors.ink3}>
+              {mode === 'accedi' ? 'OPPURE CON EMAIL E PASSWORD' : 'OPPURE CON EMAIL'}
+            </T>
+            <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+          </View>
+        </>
+      )}
+
+      {mode === 'cambia' && noPassword && (
+        <T v="body" c={colors.ink2}>
+          Hai creato l&apos;account con Google. Scegli una password per accedere anche con email e password; riceverai anche un codice di recupero.
+        </T>
+      )}
+
       {needsEmail && (
         <Field label="Email" icon="email-outline">
           <Input
@@ -137,7 +178,13 @@ export default function AccessScreen() {
         </Field>
       )}
 
-      {mode !== 'password' && (
+      {mode === 'elimina' && noPassword && (
+        <T v="bodySm" c={colors.ink2}>
+          Per sicurezza serve un accesso con Google fatto da meno di 10 minuti: se te lo chiede, esci, accedi di nuovo con Google e riprova.
+        </T>
+      )}
+
+      {mode !== 'password' && !(noPassword && mode !== 'accedi' && mode !== 'registrati') && (
         <PasswordField
           label={mode === 'elimina' || mode === 'codice' ? 'Conferma con la password' : mode === 'cambia' ? 'Password attuale' : 'Password'}
           value={password}
