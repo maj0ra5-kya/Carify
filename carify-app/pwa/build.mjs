@@ -48,6 +48,8 @@ if (existsSync(join(out, 'assets', 'node_modules'))) {
 }
 
 cpSync(join(here, 'icons'), join(out, 'icons'), { recursive: true });
+// pagine statiche fuori dall'app (es. /privacy.html, richiesta da Google per l'accesso con Google)
+cpSync(join(here, 'pages'), out, { recursive: true });
 const manifest = {
   id: '/',
   name: 'Carify',
